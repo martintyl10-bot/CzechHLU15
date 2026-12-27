@@ -1,0 +1,1518 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Czech Handball League U15 | Sezóna 2026/2027</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS CDN pro import souborů Excel (.xlsx / .xls) -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    html { scroll-behavior: smooth; font-family: 'Inter', system-ui, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    input[type="number"].score-input::-webkit-inner-spin-button,
+    input[type="number"].score-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased flex flex-col">
+
+  <!-- HLAVIČKA -->
+  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm sm:text-base shrink-0 shadow-sm">U15</div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight">Czech Handball League U15</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">Sezóna 2026/2027 • 15 týmů • 5 kol • 150 utkání</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="openLoginModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+          Přihlásit se
+        </button>
+        <button id="openExcelModalBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer">
+          Nahrát Excel
+        </button>
+      </div>
+    </div>
+
+    <!-- ZELENÝ BANNER: REŽIM ADMIN -->
+    <div id="adminBanner" class="hidden bg-emerald-950/90 border-t border-emerald-700/60">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-emerald-200 font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span>Režim ADMIN aktivní (plný přístup)</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="openCredsModalBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">Přístupy pořadatelů</button>
+          <button id="exportJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium transition cursor-pointer">Export JSON</button>
+          <label class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium transition cursor-pointer">
+            Import JSON
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="resetDataBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-200 font-medium transition cursor-pointer">Obnovit výchozí</button>
+          <button id="logoutBtnAdmin" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition cursor-pointer">Odhlásit se</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODRÝ BANNER: REŽIM POŘADATEL -->
+    <div id="hostBanner" class="hidden bg-sky-950/95 border-t border-sky-700/60">
+      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div id="hostBannerText" class="flex items-center gap-2 text-sky-200 font-semibold"></div>
+        <div class="flex items-center gap-1.5">
+          <button id="goToMyTournamentBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-bold transition cursor-pointer">Přejít na můj turnaj</button>
+          <button id="logoutBtnHost" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-semibold transition cursor-pointer">Odhlásit se</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- NAVIGAČNÍ ZÁLOŽKY -->
+    <nav class="max-w-7xl mx-auto px-2 sm:px-4 flex gap-1 overflow-x-auto no-scrollbar border-t border-slate-800/70" aria-label="Hlavní navigace">
+      <button type="button" data-tab="overview" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-amber-400 text-amber-300 whitespace-nowrap transition cursor-pointer">Přehled</button>
+      <button type="button" data-tab="standings" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Tabulka pořadí</button>
+      <button type="button" data-tab="matches" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Veškerá utkání</button>
+      <button type="button" data-tab="draw" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Rozlosování &amp; výsledky</button>
+      <button type="button" data-tab="contacts" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Kontakty</button>
+      <button type="button" data-tab="rules" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Pravidla</button>
+    </nav>
+  </header>
+
+  <!-- TOAST NOTIFIKACE -->
+  <div id="toastBox" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 border border-emerald-500/60 text-emerald-300 text-xs sm:text-sm font-semibold shadow-2xl text-center sm:text-left"></div>
+
+  <!-- HLAVNÍ OBSAH -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6 space-y-6 flex-1">
+    <!-- 1. PŘEHLED -->
+    <section id="tab-overview" class="tab-panel space-y-5"></section>
+
+    <!-- 2. TABULKA POŘADÍ -->
+    <section id="tab-standings" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">Průběžná tabulka pořadí</h2>
+          <p class="text-xs text-slate-400">Automaticky přepočítávána ze všech odehraných utkání označených <strong class="text-emerald-400">ANO</strong> (2 b. výhra, 1 b. remíza, 0 b. prohra).</p>
+        </div>
+        <input id="standingsSearch" type="text" placeholder="Hledat tým..." class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+      </div>
+      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-sm">
+        <table class="w-full text-xs sm:text-sm text-left min-w-[660px]">
+          <thead class="bg-slate-800/80 text-slate-300 uppercase text-[11px] tracking-wider">
+            <tr>
+              <th class="p-3">#</th>
+              <th class="p-3">Tým</th>
+              <th class="p-2.5 text-center">Z</th>
+              <th class="p-2.5 text-center">V</th>
+              <th class="p-2.5 text-center">R</th>
+              <th class="p-2.5 text-center">P</th>
+              <th class="p-2.5 text-center">VG</th>
+              <th class="p-2.5 text-center">OG</th>
+              <th class="p-2.5 text-center">+/-</th>
+              <th class="p-2.5 text-center">Body</th>
+              <th class="p-3 text-right">Úsp.</th>
+            </tr>
+          </thead>
+          <tbody id="standingsBody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. VEŠKERÁ UTKÁNÍ -->
+    <section id="tab-matches" class="tab-panel hidden space-y-4">
+      <div class="space-y-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">Veškerá utkání (1.–5. kolo)</h2>
+          <p id="matchesCountInfo" class="text-xs text-slate-400"></p>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 bg-slate-900 p-3 rounded-2xl border border-slate-800">
+          <select id="filterRound" class="px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm">
+            <option value="">Všechna kola</option>
+            <option value="1">1. kolo</option>
+            <option value="2">2. kolo</option>
+            <option value="3">3. kolo</option>
+            <option value="4">4. kolo</option>
+            <option value="5">5. kolo</option>
+          </select>
+          <select id="filterTournament" class="px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm">
+            <option value="">Všechny turnaje</option>
+          </select>
+          <select id="filterStatus" class="px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm">
+            <option value="">Všechny stavy</option>
+            <option value="Odehráno">Odehráno</option>
+            <option value="Čeká">Čeká</option>
+          </select>
+          <select id="filterCounted" class="px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm">
+            <option value="">Započítání (vše)</option>
+            <option value="ANO">ANO</option>
+            <option value="NE">NE</option>
+          </select>
+          <input id="filterTeam" type="text" placeholder="Filtrovat tým..." class="col-span-2 lg:col-span-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm" />
+        </div>
+      </div>
+
+      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-sm">
+        <table class="w-full text-xs sm:text-sm text-left min-w-[820px]">
+          <thead class="bg-slate-800/80 text-slate-300 uppercase text-[11px] tracking-wider">
+            <tr>
+              <th class="p-2.5">#</th>
+              <th class="p-2.5">Turnaj</th>
+              <th class="p-2.5">Čas</th>
+              <th class="p-2.5">Domácí</th>
+              <th class="p-2.5 text-center">Skóre</th>
+              <th class="p-2.5">Hosté</th>
+              <th class="p-2.5">Stav</th>
+              <th class="p-2.5 text-center">Tabulka</th>
+              <th class="p-2.5 text-center">Akce</th>
+            </tr>
+          </thead>
+          <tbody id="allMatchesBody" class="divide-y divide-slate-800/80"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. ROZLOSOVÁNÍ & VÝSLEDKY -->
+    <section id="tab-draw" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold">Rozlosování, propozice a výsledky turnajů</h2>
+          <p class="text-xs text-slate-400">Rozbalovací Info / propozice a všech 10 utkání pod každým turnajem (1A–5C).</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5" id="drawRoundButtons"></div>
+      </div>
+      <div id="drawContainer" class="space-y-4"></div>
+    </section>
+
+    <!-- 5. KONTAKTY -->
+    <section id="tab-contacts" class="tab-panel hidden space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <h2 class="text-lg sm:text-xl font-bold">Kontakty (15 týmů)</h2>
+        <input id="contactsSearch" type="text" placeholder="Hledat klub nebo osobu..." class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+      </div>
+      <div id="contactsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- 6. PRAVIDLA -->
+    <section id="tab-rules" class="tab-panel hidden space-y-3">
+      <h2 class="text-lg sm:text-xl font-bold">Pravidla soutěže (dle Excelu)</h2>
+      <div id="rulesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800/80 bg-slate-950 py-4 text-center text-xs text-slate-500">
+    Czech Handball League U15 • Sezóna 2026/2027 • Všechny změny se automaticky ukládají v prohlížeči
+  </footer>
+
+  <!-- MODAL: PŘIHLÁŠENÍ -->
+  <div id="loginModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-amber-300">Přihlášení (Admin / Pořadatel)</h3>
+        <button id="closeLoginModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm cursor-pointer">✕</button>
+      </div>
+      <form id="loginForm" class="space-y-3">
+        <div>
+          <label for="loginUser" class="block text-xs text-slate-400 mb-1">Uživatelské jméno (pro admina volitelné)</label>
+          <input id="loginUser" type="text" autocomplete="username" placeholder="např. admin nebo Východ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        </div>
+        <div>
+          <label for="loginPass" class="block text-xs text-slate-400 mb-1">Heslo</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Zadejte heslo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" required />
+        </div>
+        <p id="loginError" class="text-xs text-rose-400 min-h-[1rem] font-medium"></p>
+        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer">Přihlásit se</button>
+      </form>
+      <div class="text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
+        <p><strong class="text-emerald-400">Admin:</strong> jméno <code>admin</code> / heslo <code>czhl2026</code></p>
+        <p><strong class="text-sky-400">Pořadatel (příklad 2B):</strong> jméno <code>Východ</code> / heslo <code>Pardubice</code></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PŘÍSTUPY POŘADATELŮ (JEN ADMIN) -->
+  <div id="credsModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-amber-300">Přístupy pořadatelů (1A–5C)</h3>
+          <p class="text-xs text-slate-400">Změny se ukládají do prohlížeče. Porovnávání ignoruje diakritiku a velikost písmen.</p>
+        </div>
+        <button id="closeCredsModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm cursor-pointer">✕</button>
+      </div>
+      <div id="credsBody" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DETAIL TÝMU -->
+  <div id="teamModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <h3 id="teamModalTitle" class="text-xl sm:text-2xl font-extrabold text-amber-300"></h3>
+          <p id="teamModalSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5"></p>
+        </div>
+        <button id="closeTeamModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm shrink-0 cursor-pointer">Zavřít</button>
+      </div>
+      <div id="teamModalBody" class="space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LIVE ČASOMÍRA 2×15 MIN -->
+  <div id="liveModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-400">
+            <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span> LIVE utkání
+          </span>
+          <h3 id="liveMeta" class="text-xs sm:text-sm text-slate-300 mt-0.5"></h3>
+        </div>
+        <button id="closeLiveModalBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm cursor-pointer">✕</button>
+      </div>
+
+      <!-- ČASOMÍRA -->
+      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-3">
+        <div class="flex items-center justify-center gap-2">
+          <button id="liveHalf1Btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">1. poločas</button>
+          <button id="liveHalf2Btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">2. poločas</button>
+        </div>
+        <div id="liveClock" class="text-5xl sm:text-6xl font-mono font-black tracking-wider text-amber-300 tabular-nums">15:00</div>
+        <div class="flex items-center justify-center gap-2">
+          <button id="liveStartPauseBtn" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm cursor-pointer">Start</button>
+          <button id="liveResetClockBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm cursor-pointer">Reset poločasu</button>
+        </div>
+      </div>
+
+      <!-- SKÓRE -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-center space-y-2">
+          <div id="liveHomeName" class="text-xs sm:text-sm font-bold text-slate-200 min-h-[2.2rem] flex items-center justify-center"></div>
+          <div id="liveHomeScore" class="text-4xl sm:text-5xl font-black text-white tabular-nums">0</div>
+          <div class="flex items-center justify-center gap-2">
+            <button id="liveHomeMinus" type="button" class="w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-xl font-bold text-rose-300 active:scale-95 transition cursor-pointer">−1</button>
+            <button id="liveHomePlus" type="button" class="w-14 h-12 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xl font-black active:scale-95 transition cursor-pointer">+1</button>
+          </div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-center space-y-2">
+          <div id="liveAwayName" class="text-xs sm:text-sm font-bold text-slate-200 min-h-[2.2rem] flex items-center justify-center"></div>
+          <div id="liveAwayScore" class="text-4xl sm:text-5xl font-black text-white tabular-nums">0</div>
+          <div class="flex items-center justify-center gap-2">
+            <button id="liveAwayMinus" type="button" class="w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-xl font-bold text-rose-300 active:scale-95 transition cursor-pointer">−1</button>
+            <button id="liveAwayPlus" type="button" class="w-14 h-12 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xl font-black active:scale-95 transition cursor-pointer">+1</button>
+          </div>
+        </div>
+      </div>
+
+      <button id="liveSaveBtn" type="button" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition cursor-pointer">
+        Uložit výsledek do utkání (Odehráno)
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: IMPORT EXCELU -->
+  <div id="excelModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-emerald-400">Aktualizovat data z Excelu (.xlsx)</h3>
+        <button id="closeExcelModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm cursor-pointer">✕</button>
+      </div>
+      <label id="excelDropZone" class="block border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-950/60">
+        <p class="font-semibold text-emerald-400">Vyberte nebo přetáhněte soubor CZHLU15.xlsx</p>
+        <p class="text-xs text-slate-400 mt-1">Načte výsledky, stavy i započítání (ANO/NE) bez rozbití tabulky pořadí.</p>
+        <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="hidden" />
+      </label>
+      <p id="excelStatus" class="text-xs sm:text-sm text-slate-300"></p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'czhlu15_app_v5';
+    const AUTH_KEY = 'czhlu15_auth_v5';
+    const TIMES_10 = ['9:00','9:40','10:20','11:00','11:40','12:20','13:00','13:40','14:20','15:00'];
+    const PAIR_INDICES = [
+      [0,1],[2,3],[4,0],[1,2],[3,4],
+      [0,2],[4,1],[2,0],[3,1],[4,2]
+    ];
+
+    const DEFAULT_CREDS = {
+      '1A': { user: 'Sever', pass: 'Tanvald' },
+      '1B': { user: 'Chodov', pass: 'Praha1B' },
+      '1C': { user: 'Veseli', pass: 'NoveVeseli' },
+      '2A': { user: 'Sezimovo', pass: 'Usti2A' },
+      '2B': { user: 'Vychod', pass: 'Pardubice' },
+      '2C': { user: 'Stred', pass: 'Jenikov' },
+      '3A': { user: 'Kobylisy', pass: 'Praha3A' },
+      '3B': { user: 'Jih', pass: 'Budejovice' },
+      '3C': { user: 'Zeravice', pass: 'Prerov' },
+      '4A': { user: 'Strakonice', pass: 'Strakonice4A' },
+      '4B': { user: 'Olomouc', pass: 'Aktiv4B' },
+      '4C': { user: 'Frydek', pass: 'Mistek4C' },
+      '5A': { user: 'Louny', pass: 'Louny5A' },
+      '5B': { user: 'Boleslav', pass: 'MB5B' },
+      '5C': { user: 'Polanka', pass: 'Polanka5C' }
+    };
+
+    const DEFAULT_TOURNAMENTS = [
+      { round:1, code:'1A', host:'Severočeši', date:'20.12.2026', venue:'Tanvald, Sportovní 576, 46 841',
+        teams:['Severočeši','TJ AŠ Mladá Boleslav','Středočeši','TJ Kobylisy','Lokomotiva Louny'],
+        props:{ adresa:'Tanvald, Sportovní 576, 46 841', parkovani:'Okolo haly v přilehlých ulicích, bezplatné. V hale zákaz lepení.', strava:'MAMA BUFET (sladké, slané, voda, káva, čaj), možnost objednání pizzy, obchod do 100 m.', ubytovani:'—', info:'—' } },
+      { round:1, code:'1B', host:'TJ Chodov Praha', date:'20.12.2026', venue:'Praha Chodov, Mírové Hnutí 2137/7',
+        teams:['TJ Chodov Praha','TJ Spartak Sezimovo Ústí','SK Žeravice/TJ Hranice','Jihočeši','Východočeši'],
+        props:{ adresa:'Praha Chodov, Mírové Hnutí 2137/7', parkovani:'Před halou je parkoviště, místa dost.', strava:'Restaurace přímo v hale, teplé jídlo a nápoje.', ubytovani:'—', info:'—' } },
+      { round:1, code:'1C', host:'TJ Sokol Nové Veselí', date:'20.12.2026', venue:'Žďárská 356, 592 14 Nové Veselí',
+        teams:['TJ Sokol Nové Veselí','SK Aktiv Olomouc','SKH Polanka nad Odrou','HBC Strakonice 1921','Házená Frýdek-Místek'],
+        props:{ adresa:'Žďárská 356, 592 14 Nové Veselí', parkovani:'Dle pokynů pořadatele.', strava:'Po celou dobu k dispozici bufet, nabídnuta možnost oběda.', ubytovani:'—', info:'Info obdrželi kontakty v mailu.' } },
+
+      { round:2, code:'2A', host:'TJ Spartak Sezimovo Ústí', date:'23.1.2027', venue:'Na Házené 696, 391 02 Sezimovo Ústí',
+        teams:['TJ Spartak Sezimovo Ústí','Jihočeši','TJ Chodov Praha','TJ Sokol Nové Veselí','Lokomotiva Louny'], props:{} },
+      { round:2, code:'2B', host:'Východočeši', date:'24.1.2027', venue:'V Ráji 2766, 530 02 Pardubice, Dukla',
+        teams:['Východočeši','Severočeši','TJ Kobylisy','TJ AŠ Mladá Boleslav','SK Aktiv Olomouc'], props:{} },
+      { round:2, code:'2C', host:'Středočeši', date:'24.4.2027', venue:'Golčův Jeníkov, Mírová 253, 58 282',
+        teams:['Středočeši','SKH Polanka nad Odrou','Házená Frýdek-Místek','SK Žeravice/TJ Hranice','HBC Strakonice 1921'],
+        props:{ info:'Hraje se v dubnu.' } },
+
+      { round:3, code:'3A', host:'TJ Kobylisy', date:'21.2.2027', venue:'U Školské zahrady 430/9 Praha',
+        teams:['TJ Kobylisy','TJ Chodov Praha','Severočeši','TJ Spartak Sezimovo Ústí','HBC Strakonice 1921'], props:{} },
+      { round:3, code:'3B', host:'Jihočeši', date:'20.2.–21.2.2027', venue:'Upřesnit místo/datum',
+        teams:['Jihočeši','TJ Sokol Nové Veselí','Středočeši','TJ AŠ Mladá Boleslav','SK Aktiv Olomouc'], props:{} },
+      { round:3, code:'3C', host:'SK Žeravice/TJ Hranice', date:'20.2.2027', venue:'Přerov XII – Žeravice, U Stadionu 214/7',
+        teams:['SK Žeravice/TJ Hranice','Házená Frýdek-Místek','SKH Polanka nad Odrou','Východočeši','Lokomotiva Louny'],
+        props:{ adresa:'U stadionu 214/7, Přerov XII - Žeravice, GPS: 49.4917942N, 17.3987500E', parkovani:'Parkování možné u haly.', strava:'Teplý oběd + bufet po celou dobu turnaje.', ubytovani:'Možnost ubytování až 2 týmů.', info:'—' } },
+
+      { round:4, code:'4A', host:'HBC Strakonice 1921', date:'13.3.2027', venue:'Upřesnit místo',
+        teams:['HBC Strakonice 1921','Lokomotiva Louny','Východočeši','Jihočeši','Středočeši'], props:{} },
+      { round:4, code:'4B', host:'SK Aktiv Olomouc', date:'13.3.2027', venue:'Upřesnit místo',
+        teams:['SK Aktiv Olomouc','SK Žeravice/TJ Hranice','TJ Sokol Nové Veselí','Severočeši','TJ Kobylisy'], props:{} },
+      { round:4, code:'4C', host:'Házená Frýdek-Místek', date:'13.3.–14.3.2027', venue:'Upřesnit místo/datum',
+        teams:['Házená Frýdek-Místek','SKH Polanka nad Odrou','TJ AŠ Mladá Boleslav','TJ Spartak Sezimovo Ústí','TJ Chodov Praha'], props:{} },
+
+      { round:5, code:'5A', host:'Lokomotiva Louny', date:'15.5.2027', venue:'Rybalkova 2673, 44001 Louny',
+        teams:['Lokomotiva Louny','Středočeši','TJ Chodov Praha','TJ Spartak Sezimovo Ústí','SK Aktiv Olomouc'],
+        props:{ adresa:'Rybalkova 2673, 44001 Louny', parkovani:'Hala a okolí bez problémů.', strava:'Restaurace ve sportovní hale, možnost objednání oběda.', ubytovani:'Hala nemá ubytování, hotely/penziony v okolí.', info:'—' } },
+      { round:5, code:'5B', host:'TJ AŠ Mladá Boleslav', date:'15.5.2027', venue:'U Stadionu 1322, Mladá Boleslav',
+        teams:['TJ AŠ Mladá Boleslav','TJ Sokol Nové Veselí','Východočeši','SK Žeravice/TJ Hranice','HBC Strakonice 1921'], props:{} },
+      { round:5, code:'5C', host:'SKH Polanka nad Odrou', date:'15.5.2027', venue:'H. Salichové 1275/28A, Polanka nad Odrou',
+        teams:['SKH Polanka nad Odrou','Házená Frýdek-Místek','Severočeši','Jihočeši','TJ Kobylisy'],
+        props:{ adresa:'Sportovní hala, H. Salichové 1275/28A, 725 25 Polanka nad Odrou', parkovani:'Parkoviště v okolí haly, kapacita cca 70 míst včetně autobusů.', strava:'V hale bufet, pizzeria 50 m od haly.', ubytovani:'Po dohodě v areálu ZŠ cca 100 m od haly.', info:'—' } }
+    ];
+
+    const ROUND1_EXACT = {
+      '1A': [
+        ['9:00','Severočeši','TJ AŠ Mladá Boleslav',19,25,'Odehráno','NE'],
+        ['9:40','Středočeši','TJ Kobylisy',17,22,'Odehráno','ANO'],
+        ['10:20','Lokomotiva Louny','TJ AŠ Mladá Boleslav',19,27,'Odehráno','ANO'],
+        ['11:00','Severočeši','Středočeši',22,31,'Odehráno','ANO'],
+        ['11:40','TJ Kobylisy','Lokomotiva Louny',25,16,'Odehráno','ANO'],
+        ['12:20','TJ AŠ Mladá Boleslav','Středočeši',22,23,'Odehráno','ANO'],
+        ['13:00','Lokomotiva Louny','Severočeši',17,28,'Odehráno','ANO'],
+        ['13:40','TJ AŠ Mladá Boleslav','TJ Kobylisy',16,22,'Odehráno','ANO'],
+        ['14:20','Středočeši','Lokomotiva Louny',38,24,'Odehráno','NE'],
+        ['15:00','TJ Kobylisy','Severočeši',24,19,'Odehráno','NE']
+      ],
+      '1B': [
+        ['9:00','TJ Spartak Sezimovo Ústí','TJ Chodov Praha',16,18,'Odehráno','NE'],
+        ['9:40','Jihočeši','Východočeši',0,10,'Odehráno','NE'],
+        ['10:20','SK Žeravice/TJ Hranice','TJ Spartak Sezimovo Ústí',22,18,'Odehráno','ANO'],
+        ['11:00','TJ Chodov Praha','Jihočeši',10,0,'Odehráno','NE'],
+        ['11:40','Východočeši','SK Žeravice/TJ Hranice',17,33,'Odehráno','NE'],
+        ['12:20','TJ Spartak Sezimovo Ústí','Jihočeši',10,0,'Odehráno','NE'],
+        ['13:00','TJ Chodov Praha','Východočeši',19,28,'Odehráno','ANO'],
+        ['13:40','Jihočeši','SK Žeravice/TJ Hranice',0,10,'Odehráno','ANO'],
+        ['14:20','Východočeši','TJ Spartak Sezimovo Ústí',14,23,'Odehráno','ANO'],
+        ['15:00','SK Žeravice/TJ Hranice','TJ Chodov Praha',27,15,'Odehráno','ANO']
+      ],
+      '1C': [
+        ['9:00','TJ Sokol Nové Veselí','SK Aktiv Olomouc',20,11,'Odehráno','NE'],
+        ['9:40','SKH Polanka nad Odrou','HBC Strakonice 1921',20,24,'Odehráno','NE'],
+        ['10:20','Házená Frýdek-Místek','TJ Sokol Nové Veselí',28,24,'Odehráno','ANO'],
+        ['11:00','SK Aktiv Olomouc','SKH Polanka nad Odrou',14,15,'Odehráno','ANO'],
+        ['11:40','HBC Strakonice 1921','Házená Frýdek-Místek',23,22,'Odehráno','ANO'],
+        ['12:20','TJ Sokol Nové Veselí','SKH Polanka nad Odrou',22,15,'Odehráno','ANO'],
+        ['13:00','SK Aktiv Olomouc','HBC Strakonice 1921',12,21,'Odehráno','ANO'],
+        ['13:40','SKH Polanka nad Odrou','Házená Frýdek-Místek',16,20,'Odehráno','NE'],
+        ['14:20','HBC Strakonice 1921','TJ Sokol Nové Veselí',26,23,'Odehráno','ANO'],
+        ['15:00','Házená Frýdek-Místek','SK Aktiv Olomouc',23,11,'Odehráno','ANO']
+      ]
+    };
+
+    const ALL_TEAMS = [
+      'SK Žeravice/TJ Hranice','TJ Kobylisy','HBC Strakonice 1921','Házená Frýdek-Místek','Středočeši',
+      'TJ Spartak Sezimovo Ústí','Severočeši','TJ AŠ Mladá Boleslav','TJ Sokol Nové Veselí','Východočeši',
+      'SKH Polanka nad Odrou','Jihočeši','TJ Chodov Praha','SK Aktiv Olomouc','Lokomotiva Louny'
+    ];
+
+    const DEFAULT_CONTACTS = [
+      { team:'Severočeši', club:'Liberec Handball / Handball Jablonec', people:[{name:'Renata Hájková',tel:'604 856 273',email:'rencahajek@seznam.cz'},{name:'Martin Tyl',tel:'777 124 677',email:'martin.tyl10@gmail.com'}] },
+      { team:'TJ Chodov Praha', club:'TJ Chodov Praha', people:[{name:'Ondřej Pleva',tel:'602 775 379',email:'ondplev@gmail.com'},{name:'Jan Šmahel',tel:'775 986 939',email:'starsizacichodov@gmail.com'}] },
+      { team:'TJ Sokol Nové Veselí', club:'TJ Sokol Nové Veselí', people:[{name:'Ladislav Materna',tel:'607 133 553',email:'ladislav@materna.cz'},{name:'Martin Štohanzl',tel:'732 149 321',email:'martin.stohanzl@gmail.com'}] },
+      { team:'TJ Spartak Sezimovo Ústí', club:'TJ Spartak Sezimovo Ústí', people:[{name:'Jiří Kupka',tel:'775 150 599',email:'jirikup@gmail.com'}] },
+      { team:'TJ AŠ Mladá Boleslav', club:'TJ AŠ Mladá Boleslav', people:[{name:'Aleš Palo',tel:'605 750 336',email:'AlesPalo@seznam.cz'},{name:'Jana Klausová',tel:'773 180 113',email:'Jane.Klaus@seznam.cz'}] },
+      { team:'HBC Strakonice 1921', club:'HBC Strakonice 1921', people:[{name:'Jiřina Zichová',tel:'604 746 714',email:'Jirazich@centrum.cz'},{name:'Šárka Němcová',tel:'',email:'burdova@email.cz'},{name:'Václav Machovec',tel:'737 596 040',email:''}] },
+      { team:'TJ Kobylisy', club:'TJ Kobylisy Handball', people:[{name:'Robert Filip',tel:'720 594 993',email:'robert.bob.filip@gmail.com'}] },
+      { team:'Jihočeši', club:'Jihočeši ČB / Třeboň', people:[{name:'Lukáš Baierling',tel:'723 007 028',email:'lukasbaierling@seznam.cz'},{name:'Jan Sedláček',tel:'774 726 700',email:'sedlis92@gmail.com'},{name:'Michal Kotvald',tel:'606 734 000',email:'m.kotvi@seznam.cz'}] },
+      { team:'SK Žeravice/TJ Hranice', club:'SK Žeravice / TJ Hranice', people:[{name:'Ondřej Cupal',tel:'605 453 453',email:'hazena@skzeravice.cz'},{name:'Lucie Odstrčilová',tel:'723 394 438',email:''}] },
+      { team:'Středočeši', club:'Středočeši', people:[{name:'Andrea Bašta',tel:'604 765 745',email:'basta@handball.cz'},{name:'Martin Prachař',tel:'',email:'prachar@handball.cz'}] },
+      { team:'SK Aktiv Olomouc', club:'SK Aktiv Olomouc', people:[{name:'Petr Polášek',tel:'734 333 630',email:'sk@aktiv-olomouc.cz'}] },
+      { team:'SKH Polanka nad Odrou', club:'SKH Polanka nad Odrou', people:[{name:'Tomáš Petruška',tel:'605 869 985',email:'tomas.petruska@seznam.cz'},{name:'Dominik Matěj',tel:'775 212 392',email:'dominik.matej@unicar.cz'}] },
+      { team:'Lokomotiva Louny', club:'Lokomotiva Louny', people:[{name:'Václav Ševčík',tel:'602 521 620',email:'vaclav.sevcik@unilever.com'}] },
+      { team:'Východočeši', club:'1. HC Pardubice / TJ Sokol Chrudim', people:[{name:'Teodor Culka',tel:'602 428 790',email:'teo.culka@gmail.com'},{name:'Petr Mikuláš',tel:'776 855 856',email:'mikulasovi@seznam.cz'}] },
+      { team:'Házená Frýdek-Místek', club:'Házená Frýdek-Místek', people:[{name:'Jan Surovec',tel:'733 696 143',email:'jsurovec@centrum.cz'},{name:'Martin Hrachovec',tel:'731 215 851',email:'martin.hrachy@seznam.cz'}] }
+    ];
+
+    const DEFAULT_RULES = [
+      { num:1, title:'Hlavní pravidlo', text:'Hraje se dle rozpisu soutěže Žákovské ligy 26/27, další pravidla dokument ŽL upřesňují nebo mění.' },
+      { num:2, title:'Hrací doba', text:'2 × 15 min (původně 2 × 18 min).' },
+      { num:3, title:'Velikost míče', text:'Výhradně vel. 2 Molten H2D5000-BW (d60 PRO), přísný zákaz používání lepidla.' },
+      { num:4, title:'Rozhodčí', text:'Z důvodu zkrácené hrací doby je výplata rozhodčím 300 Kč za utkání. Nasazení organizuje pořadatel turnaje.' },
+      { num:5, title:'Startovné', text:'Bez startovného, každý organizuje a pořádá turnaj a zodpovídá za výplatu rozhodčím.' },
+      { num:6, title:'Hráči (věk, registrace)', text:'Pro ročníky 2012, 2013 a mladší. Bez registrace.' },
+      { num:7, title:'Zdravotní prohlídky', text:'Hráči musí mít zdravotní prohlídku, na zodpovědnosti klubů.' },
+      { num:8, title:'Tým', text:'Může být složen z více klubů (soupiska / zápis).' }
+    ];
+
+    function buildInitialMatches(tournaments) {
+      const list = [];
+      let id = 1;
+      for (const t of tournaments) {
+        if (ROUND1_EXACT[t.code]) {
+          ROUND1_EXACT[t.code].forEach((m, idx) => {
+            list.push({
+              id: id++, num: id - 1, round: t.round, code: t.code, tournament: `Turnaj ${t.code}`,
+              order: idx + 1, time: m[0], home: m[1], away: m[2],
+              goalsHome: m[3], goalsAway: m[4], status: m[5], counted: m[6]
+            });
+          });
+        } else {
+          PAIR_INDICES.forEach(([i, j], idx) => {
+            list.push({
+              id: id++, num: id - 1, round: t.round, code: t.code, tournament: `Turnaj ${t.code}`,
+              order: idx + 1, time: TIMES_10[idx], home: t.teams[i], away: t.teams[j],
+              goalsHome: null, goalsAway: null, status: 'Čeká', counted: 'NE'
+            });
+          });
+        }
+      }
+      return list;
+    }
+
+    function clone(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
+
+    function freshState() {
+      return {
+        tournaments: clone(DEFAULT_TOURNAMENTS),
+        matches: buildInitialMatches(DEFAULT_TOURNAMENTS),
+        contacts: clone(DEFAULT_CONTACTS),
+        rules: clone(DEFAULT_RULES),
+        creds: clone(DEFAULT_CREDS)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.matches) && parsed.matches.length >= 150) {
+            if (!parsed.creds) parsed.creds = clone(DEFAULT_CREDS);
+            return parsed;
+          }
+        }
+      } catch (_) {}
+      return freshState();
+    }
+
+    function loadAuth() {
+      try {
+        const raw = localStorage.getItem(AUTH_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (_) {}
+      return { role: 'guest', code: null };
+    }
+
+    let state = loadState();
+    let auth = loadAuth();
+    let activeDrawRound = 1;
+    let toastTimer = null;
+
+    // Stav LIVE časomíry
+    let liveMatchId = null;
+    let liveHalf = 1;
+    let liveSeconds = 15 * 60;
+    let liveInterval = null;
+    let liveHomeScore = 0;
+    let liveAwayScore = 0;
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function saveAuth() {
+      try { localStorage.setItem(AUTH_KEY, JSON.stringify(auth)); } catch (_) {}
+    }
+
+    function norm(s) {
+      return String(s || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim()
+        .toLowerCase();
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toastBox');
+      box.textContent = msg;
+      box.classList.remove('hidden', 'border-emerald-500/60', 'text-emerald-300', 'border-rose-500/60', 'text-rose-300');
+      box.classList.add(isError ? 'border-rose-500/60' : 'border-emerald-500/60', isError ? 'text-rose-300' : 'text-emerald-300');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function isAdmin() { return auth.role === 'admin'; }
+    function canEditTournament(code) { return isAdmin() || (auth.role === 'host' && auth.code === code); }
+
+    function teamBtn(name) {
+      const safe = esc(name);
+      return `<button type="button" data-team="${safe}" class="team-link font-medium text-amber-300 hover:text-amber-200 hover:underline text-left cursor-pointer">${safe}</button>`;
+    }
+
+    function computeStandings() {
+      const map = new Map();
+      ALL_TEAMS.forEach(t => {
+        map.set(norm(t), { team: t, z:0, v:0, r:0, p:0, vg:0, og:0, diff:0, pts:0, pct:'0.0%' });
+      });
+
+      for (const m of state.matches) {
+        if (m.status !== 'Odehráno' || m.counted !== 'ANO') continue;
+        if (m.goalsHome === null || m.goalsAway === null || m.goalsHome === '' || m.goalsAway === '') continue;
+        const gh = Number(m.goalsHome);
+        const ga = Number(m.goalsAway);
+        if (Number.isNaN(gh) || Number.isNaN(ga)) continue;
+
+        const kh = norm(m.home);
+        const ka = norm(m.away);
+        if (!map.has(kh)) map.set(kh, { team: m.home, z:0, v:0, r:0, p:0, vg:0, og:0, diff:0, pts:0, pct:'0.0%' });
+        if (!map.has(ka)) map.set(ka, { team: m.away, z:0, v:0, r:0, p:0, vg:0, og:0, diff:0, pts:0, pct:'0.0%' });
+
+        const h = map.get(kh);
+        const a = map.get(ka);
+        h.z++; a.z++;
+        h.vg += gh; h.og += ga;
+        a.vg += ga; a.og += gh;
+
+        if (gh > ga) { h.v++; h.pts += 2; a.p++; }
+        else if (gh < ga) { a.v++; a.pts += 2; h.p++; }
+        else { h.r++; a.r++; h.pts += 1; a.pts += 1; }
+      }
+
+      const list = Array.from(map.values()).map(r => {
+        r.diff = r.vg - r.og;
+        r.pct = r.z > 0 ? ((r.pts / (r.z * 2)) * 100).toFixed(1) + '%' : '0.0%';
+        return r;
+      });
+
+      list.sort((a, b) => b.pts - a.pts || b.diff - a.diff || b.vg - a.vg || a.team.localeCompare(b.team, 'cs'));
+      return list.map((r, i) => ({ ...r, rank: i + 1 }));
+    }
+
+    function updateAuthUI() {
+      const loginBtn = document.getElementById('openLoginModalBtn');
+      const excelBtn = document.getElementById('openExcelModalBtn');
+      const adminBanner = document.getElementById('adminBanner');
+      const hostBanner = document.getElementById('hostBanner');
+
+      adminBanner.classList.add('hidden');
+      hostBanner.classList.add('hidden');
+      excelBtn.classList.add('hidden');
+      loginBtn.classList.remove('hidden');
+
+      if (auth.role === 'admin') {
+        loginBtn.classList.add('hidden');
+        excelBtn.classList.remove('hidden');
+        adminBanner.classList.remove('hidden');
+      } else if (auth.role === 'host') {
+        loginBtn.classList.add('hidden');
+        hostBanner.classList.remove('hidden');
+        const t = state.tournaments.find(x => x.code === auth.code);
+        document.getElementById('hostBannerText').innerHTML =
+          `<span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span><span>Pořadatel turnaje <strong>${esc(auth.code)}</strong> (${esc(t ? t.host : '')})</span>`;
+      }
+    }
+
+    function renderOverview() {
+      const standings = computeStandings();
+      const played = state.matches.filter(m => m.status === 'Odehráno').length;
+      const counted = state.matches.filter(m => m.status === 'Odehráno' && m.counted === 'ANO').length;
+      const top5 = standings.slice(0, 5);
+      const nextRound = state.tournaments.filter(t => t.round === 2);
+
+      document.getElementById('tab-overview').innerHTML = `
+        <div class="rounded-2xl bg-gradient-to-br from-amber-500/20 via-slate-900 to-slate-900 border border-amber-500/30 p-5 sm:p-7">
+          <span class="inline-block px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-2">Mládežnická házenkářská soutěž</span>
+          <h2 class="text-xl sm:text-3xl font-black tracking-tight text-white">Czech Handball League U15</h2>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1.5">Sezóna 2026/2027 • 15 týmů • 5 kol • 15 turnajů • Spravedlivý systém pořadatelství</p>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+            <div class="text-xs text-slate-400">Týmů v soutěži</div>
+            <div class="text-2xl sm:text-3xl font-black text-white mt-1">15</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+            <div class="text-xs text-slate-400">Odehráno utkání</div>
+            <div class="text-2xl sm:text-3xl font-black text-white mt-1">${played} <span class="text-sm text-slate-500 font-semibold">/ ${state.matches.length}</span></div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+            <div class="text-xs text-slate-400">Označeno ANO</div>
+            <div class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">${counted}</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+            <div class="text-xs text-slate-400">Hrací doba</div>
+            <div class="text-2xl sm:text-3xl font-black text-amber-300 mt-1">2×15 min</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base">TOP 5 průběžné tabulky</h3>
+              <button type="button" data-tab="standings" class="tab-jump text-xs font-semibold text-amber-300 hover:underline cursor-pointer">Celá tabulka →</button>
+            </div>
+            <div class="space-y-1.5">
+              ${top5.map(r => `
+                <div class="flex items-center justify-between py-2 px-2.5 rounded-xl bg-slate-950/70 border border-slate-800/70 text-sm">
+                  <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${r.rank===1?'bg-amber-400 text-slate-950':r.rank===2?'bg-slate-300 text-slate-950':r.rank===3?'bg-amber-700 text-white':'bg-slate-800 text-slate-300'}">${r.rank}</span>
+                    <div class="truncate">${teamBtn(r.team)}</div>
+                  </div>
+                  <div class="font-bold text-amber-300 shrink-0">${r.pts} b. <span class="text-xs text-slate-400 font-normal">(${r.vg}:${r.og})</span></div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold text-base">Nejbližší 2. kolo</h3>
+              <button type="button" data-tab="draw" class="tab-jump text-xs font-semibold text-amber-300 hover:underline cursor-pointer">Rozlosování →</button>
+            </div>
+            <div class="space-y-2.5">
+              ${nextRound.map(t => `
+                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                  <div class="flex flex-wrap justify-between gap-2 text-sm font-semibold">
+                    <span>Turnaj ${esc(t.code)} • ${teamBtn(t.host)}</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-xs shrink-0">${esc(t.date)}</span>
+                  </div>
+                  <div class="text-xs text-slate-400 mt-1">${esc(t.venue)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStandings() {
+      const q = norm(document.getElementById('standingsSearch').value);
+      const rows = computeStandings().filter(r => !q || norm(r.team).includes(q));
+
+      document.getElementById('standingsBody').innerHTML = rows.length
+        ? rows.map(r => {
+          const rowCls = r.rank === 1 ? 'bg-amber-500/10' : r.rank === 2 ? 'bg-slate-400/5' : r.rank === 3 ? 'bg-amber-700/10' : '';
+          const badge = r.rank === 1 ? 'text-amber-300' : r.rank === 2 ? 'text-slate-200' : r.rank === 3 ? 'text-amber-500' : 'text-slate-400';
+          return `
+            <tr class="${rowCls} hover:bg-slate-800/40 transition-colors">
+              <td class="p-3 font-black ${badge}">${r.rank}.</td>
+              <td class="p-3 whitespace-nowrap">${teamBtn(r.team)}</td>
+              <td class="p-2.5 text-center">${r.z}</td>
+              <td class="p-2.5 text-center text-emerald-400 font-semibold">${r.v}</td>
+              <td class="p-2.5 text-center text-slate-400">${r.r}</td>
+              <td class="p-2.5 text-center text-rose-400">${r.p}</td>
+              <td class="p-2.5 text-center">${r.vg}</td>
+              <td class="p-2.5 text-center">${r.og}</td>
+              <td class="p-2.5 text-center">${r.diff > 0 ? '+' + r.diff : r.diff}</td>
+              <td class="p-2.5 text-center font-black text-amber-300">${r.pts}</td>
+              <td class="p-3 text-right">${esc(r.pct)}</td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="11" class="p-6 text-center text-slate-400">Žádný tým neodpovídá hledání.</td></tr>`;
+    }
+
+    function populateTournamentFilter() {
+      const sel = document.getElementById('filterTournament');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">Všechny turnaje</option>' +
+        state.tournaments.map(t => `<option value="${esc(t.code)}">Turnaj ${esc(t.code)}</option>`).join('');
+      sel.value = cur;
+    }
+
+    function renderAllMatches() {
+      const rnd = document.getElementById('filterRound').value;
+      const code = document.getElementById('filterTournament').value;
+      const status = document.getElementById('filterStatus').value;
+      const counted = document.getElementById('filterCounted').value;
+      const teamQ = norm(document.getElementById('filterTeam').value);
+
+      const list = [...state.matches]
+        .sort((a, b) => a.round - b.round || a.code.localeCompare(b.code) || a.order - b.order)
+        .filter(m => {
+          if (rnd && String(m.round) !== rnd) return false;
+          if (code && m.code !== code) return false;
+          if (status && m.status !== status) return false;
+          if (counted && m.counted !== counted) return false;
+          if (teamQ && !norm(m.home).includes(teamQ) && !norm(m.away).includes(teamQ)) return false;
+          return true;
+        });
+
+      document.getElementById('matchesCountInfo').textContent = `Zobrazeno ${list.length} z ${state.matches.length} utkání.`;
+
+      document.getElementById('allMatchesBody').innerHTML = list.length
+        ? list.map((m, idx) => {
+          const editable = canEditTournament(m.code);
+          const gh = m.goalsHome === null ? '' : m.goalsHome;
+          const ga = m.goalsAway === null ? '' : m.goalsAway;
+          const scoreCell = editable
+            ? `<div class="flex items-center justify-center gap-1">
+                 <input data-score-home="${m.id}" type="number" min="0" value="${gh}" class="score-input w-11 px-1 py-1 rounded-lg bg-slate-950 border border-slate-600 text-center text-xs font-bold" />
+                 <span>:</span>
+                 <input data-score-away="${m.id}" type="number" min="0" value="${ga}" class="score-input w-11 px-1 py-1 rounded-lg bg-slate-950 border border-slate-600 text-center text-xs font-bold" />
+               </div>`
+            : `<span class="font-bold">${gh !== '' && ga !== '' ? `${gh} : ${ga}` : '— : —'}</span>`;
+
+          const countedCell = isAdmin()
+            ? `<button type="button" data-toggle-counted="${m.id}" class="px-2 py-0.5 rounded-md text-xs font-bold border cursor-pointer ${m.counted === 'ANO' ? 'bg-emerald-950 border-emerald-600 text-emerald-300' : 'bg-slate-800 border-slate-600 text-slate-400'}">${m.counted}</button>`
+            : `<span class="text-xs font-semibold ${m.counted === 'ANO' ? 'text-emerald-400' : 'text-slate-500'}">${m.counted}</span>`;
+
+          const actionCell = editable
+            ? `<button type="button" data-live-match="${m.id}" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">LIVE</button>`
+            : `<span class="text-slate-600 text-xs">—</span>`;
+
+          return `
+            <tr class="hover:bg-slate-800/40">
+              <td class="p-2.5 text-slate-500">${idx + 1}</td>
+              <td class="p-2.5 whitespace-nowrap font-semibold">${esc(m.tournament)}</td>
+              <td class="p-2.5 text-slate-400 whitespace-nowrap">${esc(m.time)}</td>
+              <td class="p-2.5 whitespace-nowrap">${teamBtn(m.home)}</td>
+              <td class="p-2.5 text-center whitespace-nowrap">${scoreCell}</td>
+              <td class="p-2.5 whitespace-nowrap">${teamBtn(m.away)}</td>
+              <td class="p-2.5 whitespace-nowrap">
+                <span class="px-2 py-0.5 text-[11px] rounded-md border ${m.status === 'Odehráno' ? 'bg-emerald-950 border-emerald-700 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-300'}">${esc(m.status)}</span>
+              </td>
+              <td class="p-2.5 text-center">${countedCell}</td>
+              <td class="p-2.5 text-center">${actionCell}</td>
+            </tr>
+          `;
+        }).join('')
+        : `<tr><td colspan="9" class="p-6 text-center text-slate-400">Žádná utkání neodpovídají filtrům.</td></tr>`;
+    }
+
+    function renderDraw() {
+      document.getElementById('drawRoundButtons').innerHTML = [1,2,3,4,5].map(r => `
+        <button type="button" data-round="${r}" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${activeDrawRound === r ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${r}. kolo</button>
+      `).join('');
+
+      const tourneys = state.tournaments.filter(t => t.round === activeDrawRound);
+      document.getElementById('drawContainer').innerHTML = tourneys.map(t => {
+        const editable = canEditTournament(t.code);
+        const tMatches = state.matches.filter(m => m.code === t.code).sort((a, b) => a.order - b.order);
+        const p = t.props || {};
+
+        const propsHtml = editable
+          ? `<div class="px-4 pb-4 pt-2 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+               <label class="space-y-1"><span class="text-slate-400 font-semibold">Adresa</span><input data-prop-code="${esc(t.code)}" data-prop-key="adresa" value="${esc(p.adresa || t.venue || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
+               <label class="space-y-1"><span class="text-slate-400 font-semibold">Parkování / hala</span><input data-prop-code="${esc(t.code)}" data-prop-key="parkovani" value="${esc(p.parkovani || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
+               <label class="space-y-1"><span class="text-slate-400 font-semibold">Strava</span><input data-prop-code="${esc(t.code)}" data-prop-key="strava" value="${esc(p.strava || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
+               <label class="space-y-1"><span class="text-slate-400 font-semibold">Ubytování</span><input data-prop-code="${esc(t.code)}" data-prop-key="ubytovani" value="${esc(p.ubytovani || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
+               <label class="space-y-1 md:col-span-2"><span class="text-slate-400 font-semibold">Další info</span><input data-prop-code="${esc(t.code)}" data-prop-key="info" value="${esc(p.info || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
+             </div>`
+          : `<div class="px-4 pb-4 pt-1 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-300">
+               <div><span class="text-slate-400 font-semibold">Adresa:</span> ${esc(p.adresa || t.venue || '—')}</div>
+               <div><span class="text-slate-400 font-semibold">Parkování / hala:</span> ${esc(p.parkovani || '—')}</div>
+               <div><span class="text-slate-400 font-semibold">Strava:</span> ${esc(p.strava || '—')}</div>
+               <div><span class="text-slate-400 font-semibold">Ubytování / info:</span> ${esc([p.ubytovani, p.info].filter(Boolean).join(' • ') || '—')}</div>
+             </div>`;
+
+        return `
+          <div id="turnaj-${esc(t.code)}" class="rounded-2xl border ${editable ? 'border-sky-500/70 ring-1 ring-sky-500/20' : 'border-slate-800'} bg-slate-900 overflow-hidden shadow-sm">
+            <div class="p-4 bg-slate-800/50 flex flex-col gap-2.5">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h3 class="text-base sm:text-lg font-bold">
+                    Turnaj ${esc(t.code)} • Pořadatel: ${teamBtn(t.host)}
+                    ${editable ? '<span class="ml-1.5 px-2 py-0.5 text-[10px] rounded-md bg-sky-600 text-white uppercase font-bold align-middle">Editace</span>' : ''}
+                  </h3>
+                  <p class="text-xs text-slate-400 mt-0.5">Datum: <strong class="text-amber-300">${esc(t.date)}</strong> • ${esc(t.venue)}</p>
+                </div>
+                ${editable ? `<button type="button" data-renumber-times="${esc(t.code)}" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-sky-600/70 text-sky-300 text-xs font-semibold hover:bg-sky-950 cursor-pointer">Přečíslovat časy (9:00–15:00)</button>` : ''}
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${t.teams.map(tm => `<span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px]">${teamBtn(tm)}</span>`).join('')}
+              </div>
+            </div>
+
+            <details class="border-t border-slate-800" ${t.round === 1 || editable ? 'open' : ''}>
+              <summary class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-300 cursor-pointer hover:bg-slate-800/30 select-none">
+                Info / propozice turnaje ${esc(t.code)} ${editable ? '<span class="text-sky-300 font-normal">(editovatelné)</span>' : ''}
+              </summary>
+              ${propsHtml}
+            </details>
+
+            <div class="overflow-x-auto border-t border-slate-800">
+              <table class="w-full text-xs sm:text-sm text-left min-w-[720px]">
+                <thead class="bg-slate-950/70 text-slate-400 text-[11px] uppercase">
+                  <tr>
+                    ${editable ? '<th class="p-2 text-center w-20">Poř.</th>' : ''}
+                    <th class="p-2 w-20">Čas</th>
+                    <th class="p-2">Domácí</th>
+                    <th class="p-2 text-center">Skóre</th>
+                    <th class="p-2">Hosté</th>
+                    <th class="p-2">Stav</th>
+                    <th class="p-2 text-center">Tabulka</th>
+                    ${editable ? '<th class="p-2 text-center w-20">LIVE</th>' : ''}
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-800/70">
+                  ${tMatches.map((m, idx) => {
+                    const gh = m.goalsHome === null ? '' : m.goalsHome;
+                    const ga = m.goalsAway === null ? '' : m.goalsAway;
+                    return `
+                      <tr class="hover:bg-slate-800/30">
+                        ${editable ? `<td class="p-2 text-center whitespace-nowrap">
+                          <button type="button" data-move-up="${m.id}" ${idx===0?'disabled':''} class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] cursor-pointer">▲</button>
+                          <button type="button" data-move-down="${m.id}" ${idx===tMatches.length-1?'disabled':''} class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] cursor-pointer">▼</button>
+                        </td>` : ''}
+                        <td class="p-2 whitespace-nowrap">
+                          ${editable ? `<input data-match-time="${m.id}" value="${esc(m.time)}" class="w-16 px-2 py-1 rounded-lg bg-slate-950 border border-slate-600 text-xs" />` : `<span class="text-slate-400">${esc(m.time)}</span>`}
+                        </td>
+                        <td class="p-2 whitespace-nowrap">${teamBtn(m.home)}</td>
+                        <td class="p-2 text-center whitespace-nowrap">
+                          ${editable
+                            ? `<div class="flex items-center justify-center gap-1">
+                                 <input data-score-home="${m.id}" type="number" min="0" value="${gh}" class="score-input w-11 px-1 py-1 rounded-lg bg-slate-950 border border-slate-600 text-center text-xs font-bold" />
+                                 <span>:</span>
+                                 <input data-score-away="${m.id}" type="number" min="0" value="${ga}" class="score-input w-11 px-1 py-1 rounded-lg bg-slate-950 border border-slate-600 text-center text-xs font-bold" />
+                               </div>`
+                            : `<span class="font-bold">${gh !== '' && ga !== '' ? `${gh} : ${ga}` : '— : —'}</span>`}
+                        </td>
+                        <td class="p-2 whitespace-nowrap">${teamBtn(m.away)}</td>
+                        <td class="p-2 text-xs ${m.status === 'Odehráno' ? 'text-emerald-400' : 'text-slate-400'}">${esc(m.status)}</td>
+                        <td class="p-2 text-center">
+                          ${isAdmin()
+                            ? `<button type="button" data-toggle-counted="${m.id}" class="px-2 py-0.5 rounded-md text-[11px] font-bold border cursor-pointer ${m.counted==='ANO'?'bg-emerald-950 border-emerald-600 text-emerald-300':'bg-slate-800 border-slate-600 text-slate-400'}">${m.counted}</button>`
+                            : `<span class="text-xs font-semibold ${m.counted==='ANO'?'text-emerald-400':'text-slate-500'}">${m.counted}</span>`}
+                        </td>
+                        ${editable ? `<td class="p-2 text-center"><button type="button" data-live-match="${m.id}" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">LIVE</button></td>` : ''}
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderContacts() {
+      const q = norm(document.getElementById('contactsSearch').value);
+      const list = state.contacts.filter(c => {
+        if (!q) return true;
+        return norm(c.team).includes(q) || norm(c.club).includes(q) ||
+          c.people.some(p => norm(p.name).includes(q) || norm(p.email).includes(q));
+      });
+
+      document.getElementById('contactsContainer').innerHTML = list.length
+        ? list.map(c => `
+          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
+            <div>
+              <div class="font-bold text-base">${teamBtn(c.team)}</div>
+              <div class="text-xs text-slate-400">${esc(c.club)}</div>
+            </div>
+            <div class="space-y-2">
+              ${c.people.map(p => `
+                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm">
+                  <div class="font-semibold text-slate-100">${esc(p.name)}</div>
+                  <div class="text-xs flex flex-wrap gap-3 mt-1">
+                    ${p.tel ? `<a href="tel:${esc(p.tel.replace(/\s+/g,''))}" class="text-emerald-400 hover:underline font-medium">${esc(p.tel)}</a>` : ''}
+                    ${p.email ? `<a href="mailto:${esc(p.email)}" class="text-sky-400 hover:underline break-all">${esc(p.email)}</a>` : ''}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')
+        : `<div class="col-span-full p-6 rounded-2xl bg-slate-900 border border-slate-800 text-center text-slate-400">Žádné kontakty nenalezeny.</div>`;
+    }
+
+    function renderRules() {
+      document.getElementById('rulesContainer').innerHTML = state.rules.map(r => `
+        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-start gap-3.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-black text-sm flex items-center justify-center shrink-0">${r.num}</div>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base text-white">${esc(r.title)}</h3>
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">${esc(r.text)}</p>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderCredsModal() {
+      document.getElementById('credsBody').innerHTML = state.tournaments.map(t => {
+        const c = state.creds[t.code] || { user: t.code, pass: t.code };
+        return `
+          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="min-w-[140px]">
+              <strong class="text-amber-300">Turnaj ${esc(t.code)}</strong>
+              <div class="text-slate-400">${esc(t.host)}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input data-cred-user="${esc(t.code)}" value="${esc(c.user)}" placeholder="Jméno" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100" />
+              <input data-cred-pass="${esc(t.code)}" value="${esc(c.pass)}" placeholder="Heslo" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100" />
+              <button type="button" data-copy-cred="${esc(t.code)}" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer">Kopírovat</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function copyTextFallback(txt) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Přihlašovací údaje zkopírovány.');
+      } catch (_) {
+        showToast('Nepodařilo se zkopírovat.', true);
+      }
+      ta.remove();
+    }
+
+    function openTeamModal(teamName) {
+      const target = norm(teamName);
+      const standing = computeStandings().find(s => norm(s.team) === target);
+      const contact = state.contacts.find(c => norm(c.team) === target);
+      const teamMatches = state.matches.filter(m => norm(m.home) === target || norm(m.away) === target);
+      const teamTourneys = state.tournaments.filter(t => t.teams.some(tm => norm(tm) === target) || norm(t.host) === target);
+
+      document.getElementById('teamModalTitle').textContent = teamName;
+      document.getElementById('teamModalSubtitle').textContent = standing
+        ? `Pořadí: ${standing.rank}. • Body: ${standing.pts} • Skóre: ${standing.vg}:${standing.og} • Odehráno: ${standing.z}`
+        : 'Detail týmu';
+
+      document.getElementById('teamModalBody').innerHTML = `
+        <div>
+          <h4 class="font-bold mb-2">Odpovědné osoby</h4>
+          ${contact ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">${contact.people.map(p => `
+            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm">
+              <strong>${esc(p.name)}</strong>
+              <div class="text-xs text-slate-400 flex flex-wrap gap-3 mt-1">
+                ${p.tel ? `<a href="tel:${esc(p.tel.replace(/\s+/g,''))}" class="text-emerald-400 hover:underline">${esc(p.tel)}</a>` : ''}
+                ${p.email ? `<a href="mailto:${esc(p.email)}" class="text-sky-400 hover:underline break-all">${esc(p.email)}</a>` : ''}
+              </div>
+            </div>`).join('')}</div>` : '<p class="text-sm text-slate-400">Kontakty nenalezeny.</p>'}
+        </div>
+        <div>
+          <h4 class="font-bold mb-2">Rozlosování turnajů (1.–5. kolo)</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${teamTourneys.map(t => `
+              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm">
+                <strong class="text-amber-300">Turnaj ${esc(t.code)}</strong> (${esc(t.date)}) — pořadatel: ${esc(t.host)}
+                <div class="text-xs text-slate-400 mt-0.5">${esc(t.venue)}</div>
+              </div>`).join('')}
+          </div>
+        </div>
+        <div>
+          <h4 class="font-bold mb-2">Všechna utkání týmu (${teamMatches.length})</h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-xs sm:text-sm text-left min-w-[600px]">
+              <thead class="bg-slate-800 text-slate-300"><tr><th class="p-2">Turnaj</th><th class="p-2">Čas</th><th class="p-2">Domácí</th><th class="p-2 text-center">Skóre</th><th class="p-2">Hosté</th><th class="p-2">Stav</th><th class="p-2 text-center">Tabulka</th></tr></thead>
+              <tbody class="divide-y divide-slate-800">
+                ${teamMatches.map(m => {
+                  const sc = (m.goalsHome !== null && m.goalsAway !== null && m.goalsHome !== '' && m.goalsAway !== '') ? `${m.goalsHome} : ${m.goalsAway}` : '— : —';
+                  return `<tr><td class="p-2">${esc(m.tournament)}</td><td class="p-2 text-slate-400">${esc(m.time)}</td><td class="p-2 whitespace-nowrap">${esc(m.home)}</td><td class="p-2 text-center font-bold">${sc}</td><td class="p-2 whitespace-nowrap">${esc(m.away)}</td><td class="p-2">${esc(m.status)}</td><td class="p-2 text-center">${esc(m.counted)}</td></tr>`;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      showModal('teamModal');
+    }
+
+    function showModal(id) {
+      document.getElementById(id).classList.remove('hidden', 'pointer-events-none');
+    }
+
+    function hideModal(id) {
+      document.getElementById(id).classList.add('hidden', 'pointer-events-none');
+    }
+
+    function formatClock(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function stopLiveTimer() {
+      if (liveInterval) {
+        clearInterval(liveInterval);
+        liveInterval = null;
+      }
+      document.getElementById('liveStartPauseBtn').textContent = 'Start';
+    }
+
+    function updateLiveUI() {
+      document.getElementById('liveClock').textContent = formatClock(liveSeconds);
+      document.getElementById('liveHomeScore').textContent = liveHomeScore;
+      document.getElementById('liveAwayScore').textContent = liveAwayScore;
+      document.getElementById('liveHalf1Btn').className = liveHalf === 1
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+      document.getElementById('liveHalf2Btn').className = liveHalf === 2
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+    }
+
+    function openLiveModal(matchId) {
+      const m = state.matches.find(x => x.id === Number(matchId));
+      if (!m || !canEditTournament(m.code)) return;
+      stopLiveTimer();
+      liveMatchId = m.id;
+      liveHalf = 1;
+      liveSeconds = 15 * 60;
+      liveHomeScore = Number(m.goalsHome || 0);
+      liveAwayScore = Number(m.goalsAway || 0);
+      document.getElementById('liveMeta').textContent = `${m.tournament} • ${m.time}`;
+      document.getElementById('liveHomeName').textContent = m.home;
+      document.getElementById('liveAwayName').textContent = m.away;
+      updateLiveUI();
+      showModal('liveModal');
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const active = b.dataset.tab === tabName;
+        b.classList.toggle('border-amber-400', active);
+        b.classList.toggle('text-amber-300', active);
+        b.classList.toggle('border-transparent', !active);
+        b.classList.toggle('text-slate-400', !active);
+      });
+    }
+
+    function renderAll() {
+      updateAuthUI();
+      populateTournamentFilter();
+      renderOverview();
+      renderStandings();
+      renderAllMatches();
+      renderDraw();
+      renderContacts();
+      renderRules();
+    }
+
+    function parseExcelWorkbook(wb) {
+      const sheetName = wb.SheetNames[0];
+      const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: '' });
+      let updated = 0;
+
+      for (const r of rows) {
+        const roundMatch = String(r[1] || '').match(/([1-5])/);
+        const turnMatch = String(r[2] || '').match(/([1-5][ABC])/i);
+        const home = String(r[5] || '').trim();
+        const away = String(r[6] || '').trim();
+        if (!roundMatch || !turnMatch || !home || !away) continue;
+
+        const rnd = Number(roundMatch[1]);
+        const code = turnMatch[1].toUpperCase();
+        const gH = r[7] === '' ? null : Number(r[7]);
+        const gA = r[8] === '' ? null : Number(r[8]);
+        const counted = String(r[11] || '').trim().toUpperCase();
+
+        const target = state.matches.find(m =>
+          m.round === rnd && m.code === code &&
+          norm(m.home) === norm(home) && norm(m.away) === norm(away)
+        );
+        if (target) {
+          if (gH !== null && !Number.isNaN(gH)) target.goalsHome = gH;
+          if (gA !== null && !Number.isNaN(gA)) target.goalsAway = gA;
+          if (target.goalsHome !== null && target.goalsAway !== null) target.status = 'Odehráno';
+          if (counted === 'ANO' || counted === 'NE') target.counted = counted;
+          updated++;
+        }
+      }
+
+      saveState();
+      renderAll();
+      return `Aktualizováno ${updated} utkání ze souboru Excel.`;
+    }
+
+    // DELEGACE UDÁLOSTÍ
+    document.addEventListener('click', (e) => {
+      const tabBtn = e.target.closest('.tab-btn, .tab-jump');
+      if (tabBtn && tabBtn.dataset.tab) return switchTab(tabBtn.dataset.tab);
+
+      const roundBtn = e.target.closest('.round-btn');
+      if (roundBtn) {
+        activeDrawRound = Number(roundBtn.dataset.round);
+        return renderDraw();
+      }
+
+      const teamLink = e.target.closest('.team-link');
+      if (teamLink) return openTeamModal(teamLink.dataset.team);
+
+      const liveBtn = e.target.closest('[data-live-match]');
+      if (liveBtn) return openLiveModal(liveBtn.dataset.liveMatch);
+
+      const toggleCounted = e.target.closest('[data-toggle-counted]');
+      if (toggleCounted && isAdmin()) {
+        const m = state.matches.find(x => x.id === Number(toggleCounted.dataset.toggleCounted));
+        if (m) {
+          m.counted = m.counted === 'ANO' ? 'NE' : 'ANO';
+          saveState();
+          renderAll();
+        }
+        return;
+      }
+
+      const moveUp = e.target.closest('[data-move-up]');
+      if (moveUp) {
+        const m = state.matches.find(x => x.id === Number(moveUp.dataset.moveUp));
+        if (m && canEditTournament(m.code)) {
+          const list = state.matches.filter(x => x.code === m.code).sort((a, b) => a.order - b.order);
+          const idx = list.findIndex(x => x.id === m.id);
+          if (idx > 0) {
+            const tmp = list[idx - 1].order;
+            list[idx - 1].order = list[idx].order;
+            list[idx].order = tmp;
+            saveState();
+            renderDraw();
+            renderAllMatches();
+          }
+        }
+        return;
+      }
+
+      const moveDown = e.target.closest('[data-move-down]');
+      if (moveDown) {
+        const m = state.matches.find(x => x.id === Number(moveDown.dataset.moveDown));
+        if (m && canEditTournament(m.code)) {
+          const list = state.matches.filter(x => x.code === m.code).sort((a, b) => a.order - b.order);
+          const idx = list.findIndex(x => x.id === m.id);
+          if (idx < list.length - 1) {
+            const tmp = list[idx + 1].order;
+            list[idx + 1].order = list[idx].order;
+            list[idx].order = tmp;
+            saveState();
+            renderDraw();
+            renderAllMatches();
+          }
+        }
+        return;
+      }
+
+      const renumBtn = e.target.closest('[data-renumber-times]');
+      if (renumBtn) {
+        const code = renumBtn.dataset.renumberTimes;
+        if (canEditTournament(code)) {
+          const list = state.matches.filter(x => x.code === code).sort((a, b) => a.order - b.order);
+          list.forEach((m, i) => { m.time = TIMES_10[i] || m.time; });
+          saveState();
+          renderDraw();
+          renderAllMatches();
+          showToast(`Časy pro Turnaj ${code} přečíslovány.`);
+        }
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-copy-cred]');
+      if (copyBtn) {
+        const code = copyBtn.dataset.copyCred;
+        const c = state.creds[code] || {};
+        copyTextFallback(`Turnaj ${code} | Jméno: ${c.user} | Heslo: ${c.pass}`);
+        return;
+      }
+
+      if (e.target.id === 'openLoginModalBtn') {
+        document.getElementById('loginError').textContent = '';
+        showModal('loginModal');
+      }
+      if (e.target.id === 'closeLoginModalBtn' || e.target.id === 'loginModal') {
+        if (e.target.id === 'closeLoginModalBtn' || e.target === document.getElementById('loginModal')) hideModal('loginModal');
+      }
+      if (e.target.id === 'openCredsModalBtn') {
+        renderCredsModal();
+        showModal('credsModal');
+      }
+      if (e.target.id === 'closeCredsModalBtn' || e.target.id === 'credsModal') {
+        if (e.target.id === 'closeCredsModalBtn' || e.target === document.getElementById('credsModal')) hideModal('credsModal');
+      }
+      if (e.target.id === 'closeTeamModalBtn' || e.target.id === 'teamModal') {
+        if (e.target.id === 'closeTeamModalBtn' || e.target === document.getElementById('teamModal')) hideModal('teamModal');
+      }
+      if (e.target.id === 'closeLiveModalBtn' || e.target.id === 'liveModal') {
+        if (e.target.id === 'closeLiveModalBtn' || e.target === document.getElementById('liveModal')) {
+          stopLiveTimer();
+          hideModal('liveModal');
+        }
+      }
+      if (e.target.id === 'openExcelModalBtn') {
+        document.getElementById('excelStatus').textContent = '';
+        showModal('excelModal');
+      }
+      if (e.target.id === 'closeExcelModalBtn' || e.target.id === 'excelModal') {
+        if (e.target.id === 'closeExcelModalBtn' || e.target === document.getElementById('excelModal')) hideModal('excelModal');
+      }
+
+      if (e.target.id === 'logoutBtnAdmin' || e.target.id === 'logoutBtnHost') {
+        auth = { role: 'guest', code: null };
+        saveAuth();
+        stopLiveTimer();
+        renderAll();
+        showToast('Byli jste odhlášeni.');
+      }
+
+      if (e.target.id === 'goToMyTournamentBtn' && auth.role === 'host') {
+        const t = state.tournaments.find(x => x.code === auth.code);
+        if (t) {
+          activeDrawRound = t.round;
+          switchTab('draw');
+          renderDraw();
+          setTimeout(() => document.getElementById(`turnaj-${t.code}`)?.scrollIntoView({ behavior: 'smooth' }), 50);
+        }
+      }
+
+      if (e.target.id === 'resetDataBtn' && isAdmin()) {
+        localStorage.removeItem(STORAGE_KEY);
+        state = freshState();
+        saveState();
+        renderAll();
+        showToast('Výchozí data byla obnovena.');
+      }
+
+      if (e.target.id === 'exportJsonBtn' && isAdmin()) {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'czhlu15-zaloha.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(a.href);
+        showToast('JSON záloha byla stažena.');
+      }
+
+      // LIVE ovládání
+      if (e.target.id === 'liveHalf1Btn') { stopLiveTimer(); liveHalf = 1; liveSeconds = 15 * 60; updateLiveUI(); }
+      if (e.target.id === 'liveHalf2Btn') { stopLiveTimer(); liveHalf = 2; liveSeconds = 15 * 60; updateLiveUI(); }
+      if (e.target.id === 'liveResetClockBtn') { stopLiveTimer(); liveSeconds = 15 * 60; updateLiveUI(); }
+      if (e.target.id === 'liveStartPauseBtn') {
+        if (liveInterval) {
+          stopLiveTimer();
+        } else {
+          e.target.textContent = 'Pauza';
+          liveInterval = setInterval(() => {
+            if (liveSeconds > 0) {
+              liveSeconds--;
+              document.getElementById('liveClock').textContent = formatClock(liveSeconds);
+            } else {
+              stopLiveTimer();
+              showToast(`Konec ${liveHalf}. poločasu!`);
+            }
+          }, 1000);
+        }
+      }
+      if (e.target.id === 'liveHomePlus') { liveHomeScore++; updateLiveUI(); }
+      if (e.target.id === 'liveHomeMinus') { liveHomeScore = Math.max(0, liveHomeScore - 1); updateLiveUI(); }
+      if (e.target.id === 'liveAwayPlus') { liveAwayScore++; updateLiveUI(); }
+      if (e.target.id === 'liveAwayMinus') { liveAwayScore = Math.max(0, liveAwayScore - 1); updateLiveUI(); }
+      if (e.target.id === 'liveSaveBtn') {
+        const m = state.matches.find(x => x.id === liveMatchId);
+        if (m && canEditTournament(m.code)) {
+          m.goalsHome = liveHomeScore;
+          m.goalsAway = liveAwayScore;
+          m.status = 'Odehráno';
+          saveState();
+          renderAll();
+          showToast(`Výsledek uložen: ${m.home} ${m.goalsHome}:${m.goalsAway} ${m.away}`);
+        }
+        stopLiveTimer();
+        hideModal('liveModal');
+      }
+    });
+
+    // EDITACE VSTUPŮ
+    document.addEventListener('change', (e) => {
+      if (e.target.dataset.scoreHome !== undefined || e.target.dataset.scoreAway !== undefined) {
+        const id = Number(e.target.dataset.scoreHome ?? e.target.dataset.scoreAway);
+        const m = state.matches.find(x => x.id === id);
+        if (m && canEditTournament(m.code)) {
+          const val = e.target.value === '' ? null : Math.max(0, Number(e.target.value));
+          if (e.target.dataset.scoreHome !== undefined) m.goalsHome = val;
+          else m.goalsAway = val;
+          m.status = (m.goalsHome !== null && m.goalsAway !== null) ? 'Odehráno' : 'Čeká';
+          saveState();
+          renderOverview();
+          renderStandings();
+          renderAllMatches();
+          renderDraw();
+        }
+      }
+
+      if (e.target.dataset.matchTime !== undefined) {
+        const m = state.matches.find(x => x.id === Number(e.target.dataset.matchTime));
+        if (m && canEditTournament(m.code)) {
+          m.time = e.target.value.trim();
+          saveState();
+          renderAllMatches();
+        }
+      }
+
+      if (e.target.dataset.propCode && e.target.dataset.propKey) {
+        const t = state.tournaments.find(x => x.code === e.target.dataset.propCode);
+        if (t && canEditTournament(t.code)) {
+          if (!t.props) t.props = {};
+          t.props[e.target.dataset.propKey] = e.target.value;
+          saveState();
+        }
+      }
+
+      if (e.target.dataset.credUser && isAdmin()) {
+        const code = e.target.dataset.credUser;
+        if (!state.creds[code]) state.creds[code] = { user: '', pass: '' };
+        state.creds[code].user = e.target.value.trim();
+        saveState();
+      }
+      if (e.target.dataset.credPass && isAdmin()) {
+        const code = e.target.dataset.credPass;
+        if (!state.creds[code]) state.creds[code] = { user: '', pass: '' };
+        state.creds[code].pass = e.target.value.trim();
+        saveState();
+      }
+    });
+
+    // PŘIHLÁŠENÍ FORM
+    document.getElementById('loginForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = norm(document.getElementById('loginUser').value);
+      const pass = document.getElementById('loginPass').value.trim();
+      const errEl = document.getElementById('loginError');
+
+      if (pass === 'czhl2026' && (!user || user === 'admin')) {
+        auth = { role: 'admin', code: null };
+        saveAuth();
+        hideModal('loginModal');
+        renderAll();
+        showToast('Přihlášen administrátor.');
+        return;
+      }
+
+      const foundCode = Object.keys(state.creds).find(code => {
+        const c = state.creds[code];
+        return norm(c.user) === user && norm(c.pass) === norm(pass);
+      });
+
+      if (foundCode) {
+        auth = { role: 'host', code: foundCode };
+        saveAuth();
+        hideModal('loginModal');
+        const t = state.tournaments.find(x => x.code === foundCode);
+        if (t) activeDrawRound = t.round;
+        renderAll();
+        showToast(`Přihlášen pořadatel turnaje ${foundCode}.`);
+        return;
+      }
+
+      errEl.textContent = 'Neplatné jméno nebo heslo.';
+    });
+
+    // IMPORT JSON
+    document.getElementById('importJsonInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file || !isAdmin()) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.matches) && Array.isArray(parsed.tournaments)) {
+            state = parsed;
+            saveState();
+            renderAll();
+            showToast('JSON záloha byla úspěšně načtena.');
+          } else {
+            showToast('Neplatný formát JSON zálohy.', true);
+          }
+        } catch (_) {
+          showToast('Chyba při čtení JSON souboru.', true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // IMPORT EXCELU
+    document.getElementById('excelFileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const statusEl = document.getElementById('excelStatus');
+      statusEl.textContent = 'Načítám Excel...';
+      if (typeof XLSX === 'undefined') {
+        statusEl.textContent = 'Chyba: Knihovna SheetJS se nenačetla.';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const wb = XLSX.read(new Uint8Array(ev.target.result), { type: 'array' });
+          statusEl.textContent = parseExcelWorkbook(wb);
+        } catch (err) {
+          statusEl.textContent = 'Chyba: ' + err.message;
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = '';
+    });
+
+    // FILTRY & KLÁVESA ESC
+    ['standingsSearch','filterRound','filterTournament','filterStatus','filterCounted','filterTeam'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => id === 'standingsSearch' ? renderStandings() : renderAllMatches());
+      el.addEventListener('change', () => id === 'standingsSearch' ? renderStandings() : renderAllMatches());
+    });
+    document.getElementById('contactsSearch').addEventListener('input', renderContacts);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        stopLiveTimer();
+        ['loginModal','credsModal','teamModal','liveModal','excelModal'].forEach(hideModal);
+      }
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
