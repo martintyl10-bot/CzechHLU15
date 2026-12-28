@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
+    /* Barevné ladění dle loga CZHL U15: tmavě modrá (#08172e), červená (#c81e2b), zlatá (#f5b82e) */
     html { scroll-behavior: smooth; font-family: 'Inter', system-ui, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -20,23 +21,37 @@
       -webkit-appearance: none;
       margin: 0;
     }
+    .czhl-hero-bg {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(200, 30, 43, 0.25), transparent 45%),
+        radial-gradient(circle at 15% 80%, rgba(245, 184, 46, 0.16), transparent 45%),
+        linear-gradient(135deg, #0b1f3d 0%, #071428 60%, #101f38 100%);
+    }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased flex flex-col">
+<body class="bg-[#061122] text-slate-100 min-h-screen antialiased flex flex-col">
 
   <!-- HLAVIČKA -->
-  <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800">
-    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-sm sm:text-base shrink-0 shadow-sm">U15</div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold leading-tight tracking-tight">Czech Handball League U15</h1>
-          <p class="text-[11px] sm:text-xs text-slate-400">Sezóna 2026/2027 • 15 týmů • 5 kol • 150 utkání</p>
+  <header class="sticky top-0 z-30 bg-[#08172e]/95 backdrop-blur border-b border-[#1c355c] shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 sm:py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3 min-w-0">
+        <!-- Logo soutěže v hlavičce -->
+        <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-full overflow-hidden border-2 border-amber-400/80 bg-[#0b1f3d] shrink-0 shadow-md">
+          <img
+            src="1000055858.jpg"
+            alt="Logo Czech Handball League U15"
+            class="w-full h-full object-cover"
+            onerror="this.onerror=null;this.src='https://placehold.co/96x96/0b1f3d/f5b82e?text=CZHL';"
+          />
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-lg font-extrabold leading-tight tracking-tight text-white truncate">Czech Handball League U15</h1>
+          <p class="text-[11px] sm:text-xs text-slate-300 truncate">Sezóna 2026/2027 • 15 týmů • 5 kol • 150 utkání</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2">
-        <button id="openLoginModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs sm:text-sm font-semibold transition cursor-pointer">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="openLoginModalBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#c81e2b] hover:bg-[#a91823] text-white text-xs sm:text-sm font-bold transition shadow-sm cursor-pointer">
           Přihlásit se
         </button>
         <button id="openExcelModalBtn" type="button" class="hidden px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition shadow-sm cursor-pointer">
@@ -46,16 +61,16 @@
     </div>
 
     <!-- ZELENÝ BANNER: REŽIM ADMIN -->
-    <div id="adminBanner" class="hidden bg-emerald-950/90 border-t border-emerald-700/60">
+    <div id="adminBanner" class="hidden bg-emerald-950/95 border-t border-emerald-700/60">
       <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 text-emerald-200 font-semibold">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span>Režim ADMIN aktivní (plný přístup)</span>
+          <span>Režim ADMIN aktivní (plný přístup včetně editace kontaktů)</span>
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="openCredsModalBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-white font-semibold transition cursor-pointer">Přístupy pořadatelů</button>
-          <button id="exportJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium transition cursor-pointer">Export JSON</button>
-          <label class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 font-medium transition cursor-pointer">
+          <button id="exportJsonBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-[#0b1f3d] hover:bg-[#13305c] border border-[#244370] text-slate-100 font-medium transition cursor-pointer">Export JSON</button>
+          <label class="px-2.5 py-1.5 rounded-lg bg-[#0b1f3d] hover:bg-[#13305c] border border-[#244370] text-slate-100 font-medium transition cursor-pointer">
             Import JSON
             <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
           </label>
@@ -77,18 +92,18 @@
     </div>
 
     <!-- NAVIGAČNÍ ZÁLOŽKY -->
-    <nav class="max-w-7xl mx-auto px-2 sm:px-4 flex gap-1 overflow-x-auto no-scrollbar border-t border-slate-800/70" aria-label="Hlavní navigace">
-      <button type="button" data-tab="overview" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-amber-400 text-amber-300 whitespace-nowrap transition cursor-pointer">Přehled</button>
-      <button type="button" data-tab="standings" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Tabulka pořadí</button>
-      <button type="button" data-tab="matches" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Veškerá utkání</button>
-      <button type="button" data-tab="draw" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Rozlosování &amp; výsledky</button>
-      <button type="button" data-tab="contacts" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Kontakty</button>
-      <button type="button" data-tab="rules" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition cursor-pointer">Pravidla</button>
+    <nav class="max-w-7xl mx-auto px-2 sm:px-4 flex gap-1 overflow-x-auto no-scrollbar border-t border-[#183055]" aria-label="Hlavní navigace">
+      <button type="button" data-tab="overview" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-[#c81e2b] text-white whitespace-nowrap transition cursor-pointer">Přehled</button>
+      <button type="button" data-tab="standings" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-100 whitespace-nowrap transition cursor-pointer">Tabulka pořadí</button>
+      <button type="button" data-tab="matches" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-100 whitespace-nowrap transition cursor-pointer">Veškerá utkání</button>
+      <button type="button" data-tab="draw" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-100 whitespace-nowrap transition cursor-pointer">Rozlosování &amp; výsledky</button>
+      <button type="button" data-tab="contacts" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-100 whitespace-nowrap transition cursor-pointer">Kontakty</button>
+      <button type="button" data-tab="rules" class="tab-btn px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-100 whitespace-nowrap transition cursor-pointer">Pravidla</button>
     </nav>
   </header>
 
   <!-- TOAST NOTIFIKACE -->
-  <div id="toastBox" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 hidden px-4 py-3 rounded-xl bg-slate-900 border border-emerald-500/60 text-emerald-300 text-xs sm:text-sm font-semibold shadow-2xl text-center sm:text-left"></div>
+  <div id="toastBox" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-4 z-50 hidden px-4 py-3 rounded-xl bg-[#0b1f3d] border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-semibold shadow-2xl text-center sm:text-left"></div>
 
   <!-- HLAVNÍ OBSAH -->
   <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-6 space-y-6 flex-1">
@@ -99,14 +114,14 @@
     <section id="tab-standings" class="tab-panel hidden space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold">Průběžná tabulka pořadí</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Průběžná tabulka pořadí</h2>
           <p class="text-xs text-slate-400">Automaticky přepočítávána ze všech odehraných utkání označených <strong class="text-emerald-400">ANO</strong> (2 b. výhra, 1 b. remíza, 0 b. prohra).</p>
         </div>
-        <input id="standingsSearch" type="text" placeholder="Hledat tým..." class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <input id="standingsSearch" type="text" placeholder="Hledat tým..." class="px-3.5 py-2.5 rounded-xl bg-[#0b1f3d] border border-[#223e68] text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-amber-400" />
       </div>
-      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-sm">
+      <div class="overflow-x-auto rounded-2xl border border-[#1d365c] bg-[#0a1b34] shadow-md">
         <table class="w-full text-xs sm:text-sm text-left min-w-[660px]">
-          <thead class="bg-slate-800/80 text-slate-300 uppercase text-[11px] tracking-wider">
+          <thead class="bg-[#0e2647] text-slate-300 uppercase text-[11px] tracking-wider">
             <tr>
               <th class="p-3">#</th>
               <th class="p-3">Tým</th>
@@ -121,7 +136,7 @@
               <th class="p-3 text-right">Úsp.</th>
             </tr>
           </thead>
-          <tbody id="standingsBody" class="divide-y divide-slate-800/80"></tbody>
+          <tbody id="standingsBody" class="divide-y divide-[#183055]"></tbody>
         </table>
       </div>
     </section>
@@ -130,11 +145,11 @@
     <section id="tab-matches" class="tab-panel hidden space-y-4">
       <div class="space-y-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold">Veškerá utkání (1.–5. kolo)</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Veškerá utkání (1.–5. kolo)</h2>
           <p id="matchesCountInfo" class="text-xs text-slate-400"></p>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 bg-slate-900 p-3 rounded-2xl border border-slate-800">
-          <select id="filterRound" class="px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 bg-[#0a1b34] p-3 rounded-2xl border border-[#1d365c]">
+          <select id="filterRound" class="px-2.5 py-2.5 rounded-xl bg-[#071428] border border-[#223e68] text-xs sm:text-sm">
             <option value="">Všechna kola</option>
             <option value="1">1. kolo</option>
             <option value="2">2. kolo</option>
@@ -142,26 +157,26 @@
             <option value="4">4. kolo</option>
             <option value="5">5. kolo</option>
           </select>
-          <select id="filterTournament" class="px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm">
+          <select id="filterTournament" class="px-2.5 py-2.5 rounded-xl bg-[#071428] border border-[#223e68] text-xs sm:text-sm">
             <option value="">Všechny turnaje</option>
           </select>
-          <select id="filterStatus" class="px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm">
+          <select id="filterStatus" class="px-2.5 py-2.5 rounded-xl bg-[#071428] border border-[#223e68] text-xs sm:text-sm">
             <option value="">Všechny stavy</option>
             <option value="Odehráno">Odehráno</option>
             <option value="Čeká">Čeká</option>
           </select>
-          <select id="filterCounted" class="px-2.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm">
+          <select id="filterCounted" class="px-2.5 py-2.5 rounded-xl bg-[#071428] border border-[#223e68] text-xs sm:text-sm">
             <option value="">Započítání (vše)</option>
             <option value="ANO">ANO</option>
             <option value="NE">NE</option>
           </select>
-          <input id="filterTeam" type="text" placeholder="Filtrovat tým..." class="col-span-2 lg:col-span-1 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-xs sm:text-sm" />
+          <input id="filterTeam" type="text" placeholder="Filtrovat tým..." class="col-span-2 lg:col-span-1 px-3 py-2.5 rounded-xl bg-[#071428] border border-[#223e68] text-xs sm:text-sm" />
         </div>
       </div>
 
-      <div class="overflow-x-auto rounded-2xl border border-slate-800 bg-slate-900 shadow-sm">
+      <div class="overflow-x-auto rounded-2xl border border-[#1d365c] bg-[#0a1b34] shadow-md">
         <table class="w-full text-xs sm:text-sm text-left min-w-[820px]">
-          <thead class="bg-slate-800/80 text-slate-300 uppercase text-[11px] tracking-wider">
+          <thead class="bg-[#0e2647] text-slate-300 uppercase text-[11px] tracking-wider">
             <tr>
               <th class="p-2.5">#</th>
               <th class="p-2.5">Turnaj</th>
@@ -174,7 +189,7 @@
               <th class="p-2.5 text-center">Akce</th>
             </tr>
           </thead>
-          <tbody id="allMatchesBody" class="divide-y divide-slate-800/80"></tbody>
+          <tbody id="allMatchesBody" class="divide-y divide-[#183055]"></tbody>
         </table>
       </div>
     </section>
@@ -183,7 +198,7 @@
     <section id="tab-draw" class="tab-panel hidden space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 class="text-lg sm:text-xl font-bold">Rozlosování, propozice a výsledky turnajů</h2>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Rozlosování, propozice a výsledky turnajů</h2>
           <p class="text-xs text-slate-400">Rozbalovací Info / propozice a všech 10 utkání pod každým turnajem (1A–5C).</p>
         </div>
         <div class="flex flex-wrap gap-1.5" id="drawRoundButtons"></div>
@@ -194,58 +209,65 @@
     <!-- 5. KONTAKTY -->
     <section id="tab-contacts" class="tab-panel hidden space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <h2 class="text-lg sm:text-xl font-bold">Kontakty (15 týmů)</h2>
-        <input id="contactsSearch" type="text" placeholder="Hledat klub nebo osobu..." class="px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Kontakty (15 týmů)</h2>
+          <p id="contactsSubtitle" class="text-xs text-slate-400">Kliknutím na telefon nebo e-mail můžete ihned kontaktovat vedení týmu.</p>
+        </div>
+        <input id="contactsSearch" type="text" placeholder="Hledat klub nebo osobu..." class="px-3.5 py-2.5 rounded-xl bg-[#0b1f3d] border border-[#223e68] text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-amber-400" />
       </div>
       <div id="contactsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4"></div>
     </section>
 
     <!-- 6. PRAVIDLA -->
     <section id="tab-rules" class="tab-panel hidden space-y-3">
-      <h2 class="text-lg sm:text-xl font-bold">Pravidla soutěže (dle Excelu)</h2>
+      <h2 class="text-lg sm:text-xl font-bold text-white">Pravidla soutěže (dle Excelu)</h2>
       <div id="rulesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4"></div>
     </section>
   </main>
 
-  <footer class="border-t border-slate-800/80 bg-slate-950 py-4 text-center text-xs text-slate-500">
+  <footer class="border-t border-[#183055] bg-[#050d1b] py-4 text-center text-xs text-slate-400">
     Czech Handball League U15 • Sezóna 2026/2027 • Všechny změny se automaticky ukládají v prohlížeči
   </footer>
 
-  <!-- MODAL: PŘIHLÁŠENÍ -->
+  <!-- MODAL: PŘIHLÁŠENÍ (BEZ VIDITELNÝCH HESEL A NÁPOVĚD) -->
   <div id="loginModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+    <div class="bg-[#0a1b34] border border-[#244370] rounded-2xl max-w-md w-full p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-amber-300">Přihlášení (Admin / Pořadatel)</h3>
-        <button id="closeLoginModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm cursor-pointer">✕</button>
+        <div class="flex items-center gap-2.5">
+          <img
+            src="1000055858.jpg"
+            alt="CZHL U15"
+            class="w-9 h-9 rounded-full object-cover border border-amber-400/70"
+            onerror="this.onerror=null;this.src='https://placehold.co/72x72/0b1f3d/f5b82e?text=CZHL';"
+          />
+          <h3 class="text-lg font-bold text-white">Přihlášení do systému</h3>
+        </div>
+        <button id="closeLoginModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#132c50] hover:bg-[#1a3c6d] text-sm cursor-pointer">✕</button>
       </div>
-      <form id="loginForm" class="space-y-3">
+      <form id="loginForm" class="space-y-3" autocomplete="off">
         <div>
-          <label for="loginUser" class="block text-xs text-slate-400 mb-1">Uživatelské jméno (pro admina volitelné)</label>
-          <input id="loginUser" type="text" autocomplete="username" placeholder="např. admin nebo Východ" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          <label for="loginUser" class="block text-xs text-slate-300 mb-1 font-medium">Uživatelské jméno</label>
+          <input id="loginUser" type="text" autocomplete="username" placeholder="Zadejte jméno" class="w-full px-3.5 py-2.5 rounded-xl bg-[#061122] border border-[#244370] text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" />
         </div>
         <div>
-          <label for="loginPass" class="block text-xs text-slate-400 mb-1">Heslo</label>
-          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Zadejte heslo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" required />
+          <label for="loginPass" class="block text-xs text-slate-300 mb-1 font-medium">Heslo</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Zadejte heslo" class="w-full px-3.5 py-2.5 rounded-xl bg-[#061122] border border-[#244370] text-sm focus:outline-none focus:ring-2 focus:ring-amber-400" required />
         </div>
         <p id="loginError" class="text-xs text-rose-400 min-h-[1rem] font-medium"></p>
-        <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition cursor-pointer">Přihlásit se</button>
+        <button type="submit" class="w-full py-3 rounded-xl bg-[#c81e2b] hover:bg-[#a91823] text-white font-bold text-sm transition cursor-pointer shadow-sm">Přihlásit se</button>
       </form>
-      <div class="text-[11px] text-slate-400 bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-1">
-        <p><strong class="text-emerald-400">Admin:</strong> jméno <code>admin</code> / heslo <code>czhl2026</code></p>
-        <p><strong class="text-sky-400">Pořadatel (příklad 2B):</strong> jméno <code>Východ</code> / heslo <code>Pardubice</code></p>
-      </div>
     </div>
   </div>
 
   <!-- MODAL: PŘÍSTUPY POŘADATELŮ (JEN ADMIN) -->
   <div id="credsModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl">
-      <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
+    <div class="bg-[#0a1b34] border border-[#244370] rounded-2xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-2 border-b border-[#183055] pb-3">
         <div>
           <h3 class="text-lg font-bold text-amber-300">Přístupy pořadatelů (1A–5C)</h3>
           <p class="text-xs text-slate-400">Změny se ukládají do prohlížeče. Porovnávání ignoruje diakritiku a velikost písmen.</p>
         </div>
-        <button id="closeCredsModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm cursor-pointer">✕</button>
+        <button id="closeCredsModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#132c50] hover:bg-[#1a3c6d] text-sm cursor-pointer">✕</button>
       </div>
       <div id="credsBody" class="space-y-2"></div>
     </div>
@@ -253,13 +275,13 @@
 
   <!-- MODAL: DETAIL TÝMU -->
   <div id="teamModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
-      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+    <div class="bg-[#0a1b34] border border-[#244370] rounded-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-4 sm:p-6 space-y-5 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b border-[#183055] pb-3">
         <div>
           <h3 id="teamModalTitle" class="text-xl sm:text-2xl font-extrabold text-amber-300"></h3>
-          <p id="teamModalSubtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5"></p>
+          <p id="teamModalSubtitle" class="text-xs sm:text-sm text-slate-300 mt-0.5"></p>
         </div>
-        <button id="closeTeamModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm shrink-0 cursor-pointer">Zavřít</button>
+        <button id="closeTeamModalBtn" type="button" class="px-3 py-1.5 rounded-xl bg-[#132c50] hover:bg-[#1a3c6d] text-sm shrink-0 cursor-pointer">Zavřít</button>
       </div>
       <div id="teamModalBody" class="space-y-5"></div>
     </div>
@@ -267,7 +289,7 @@
 
   <!-- MODAL: LIVE ČASOMÍRA 2×15 MIN -->
   <div id="liveModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true">
-    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl">
+    <div class="bg-[#0a1b34] border border-[#244370] rounded-3xl max-w-lg w-full p-4 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-start justify-between gap-2">
         <div>
           <span class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-rose-400">
@@ -275,43 +297,43 @@
           </span>
           <h3 id="liveMeta" class="text-xs sm:text-sm text-slate-300 mt-0.5"></h3>
         </div>
-        <button id="closeLiveModalBtn" type="button" class="px-2.5 py-1 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm cursor-pointer">✕</button>
+        <button id="closeLiveModalBtn" type="button" class="px-2.5 py-1 rounded-xl bg-[#132c50] hover:bg-[#1a3c6d] text-sm cursor-pointer">✕</button>
       </div>
 
       <!-- ČASOMÍRA -->
-      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 text-center space-y-3">
+      <div class="bg-[#061122] border border-[#1d365c] rounded-2xl p-4 text-center space-y-3">
         <div class="flex items-center justify-center gap-2">
-          <button id="liveHalf1Btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer">1. poločas</button>
-          <button id="liveHalf2Btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer">2. poločas</button>
+          <button id="liveHalf1Btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-[#061122] cursor-pointer">1. poločas</button>
+          <button id="liveHalf2Btn" type="button" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#132c50] text-slate-300 cursor-pointer">2. poločas</button>
         </div>
         <div id="liveClock" class="text-5xl sm:text-6xl font-mono font-black tracking-wider text-amber-300 tabular-nums">15:00</div>
         <div class="flex items-center justify-center gap-2">
           <button id="liveStartPauseBtn" type="button" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm cursor-pointer">Start</button>
-          <button id="liveResetClockBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm cursor-pointer">Reset poločasu</button>
+          <button id="liveResetClockBtn" type="button" class="px-4 py-2.5 rounded-xl bg-[#132c50] hover:bg-[#1a3c6d] text-slate-200 font-semibold text-sm cursor-pointer">Reset poločasu</button>
         </div>
       </div>
 
       <!-- SKÓRE -->
       <div class="grid grid-cols-2 gap-3">
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-center space-y-2">
+        <div class="bg-[#061122] border border-[#1d365c] rounded-2xl p-3 text-center space-y-2">
           <div id="liveHomeName" class="text-xs sm:text-sm font-bold text-slate-200 min-h-[2.2rem] flex items-center justify-center"></div>
           <div id="liveHomeScore" class="text-4xl sm:text-5xl font-black text-white tabular-nums">0</div>
           <div class="flex items-center justify-center gap-2">
-            <button id="liveHomeMinus" type="button" class="w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-xl font-bold text-rose-300 active:scale-95 transition cursor-pointer">−1</button>
-            <button id="liveHomePlus" type="button" class="w-14 h-12 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xl font-black active:scale-95 transition cursor-pointer">+1</button>
+            <button id="liveHomeMinus" type="button" class="w-12 h-12 rounded-xl bg-[#132c50] hover:bg-[#1a3c6d] text-xl font-bold text-rose-300 active:scale-95 transition cursor-pointer">−1</button>
+            <button id="liveHomePlus" type="button" class="w-14 h-12 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#061122] text-xl font-black active:scale-95 transition cursor-pointer">+1</button>
           </div>
         </div>
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 text-center space-y-2">
+        <div class="bg-[#061122] border border-[#1d365c] rounded-2xl p-3 text-center space-y-2">
           <div id="liveAwayName" class="text-xs sm:text-sm font-bold text-slate-200 min-h-[2.2rem] flex items-center justify-center"></div>
           <div id="liveAwayScore" class="text-4xl sm:text-5xl font-black text-white tabular-nums">0</div>
           <div class="flex items-center justify-center gap-2">
-            <button id="liveAwayMinus" type="button" class="w-12 h-12 rounded-xl bg-slate-800 hover:bg-slate-700 text-xl font-bold text-rose-300 active:scale-95 transition cursor-pointer">−1</button>
-            <button id="liveAwayPlus" type="button" class="w-14 h-12 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xl font-black active:scale-95 transition cursor-pointer">+1</button>
+            <button id="liveAwayMinus" type="button" class="w-12 h-12 rounded-xl bg-[#132c50] hover:bg-[#1a3c6d] text-xl font-bold text-rose-300 active:scale-95 transition cursor-pointer">−1</button>
+            <button id="liveAwayPlus" type="button" class="w-14 h-12 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#061122] text-xl font-black active:scale-95 transition cursor-pointer">+1</button>
           </div>
         </div>
       </div>
 
-      <button id="liveSaveBtn" type="button" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition cursor-pointer">
+      <button id="liveSaveBtn" type="button" class="w-full py-3.5 rounded-xl bg-[#c81e2b] hover:bg-[#a91823] text-white font-bold text-sm transition cursor-pointer">
         Uložit výsledek do utkání (Odehráno)
       </button>
     </div>
@@ -319,12 +341,12 @@
 
   <!-- MODAL: IMPORT EXCELU -->
   <div id="excelModal" class="fixed inset-0 z-50 hidden pointer-events-none bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
+    <div class="bg-[#0a1b34] border border-[#244370] rounded-2xl max-w-lg w-full p-5 sm:p-6 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-bold text-emerald-400">Aktualizovat data z Excelu (.xlsx)</h3>
-        <button id="closeExcelModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sm cursor-pointer">✕</button>
+        <button id="closeExcelModalBtn" type="button" class="px-2.5 py-1 rounded-lg bg-[#132c50] hover:bg-[#1a3c6d] text-sm cursor-pointer">✕</button>
       </div>
-      <label id="excelDropZone" class="block border-2 border-dashed border-slate-700 hover:border-emerald-500 rounded-2xl p-6 text-center cursor-pointer transition bg-slate-950/60">
+      <label id="excelDropZone" class="block border-2 border-dashed border-[#2c5084] hover:border-emerald-500 rounded-2xl p-6 text-center cursor-pointer transition bg-[#061122]">
         <p class="font-semibold text-emerald-400">Vyberte nebo přetáhněte soubor CZHLU15.xlsx</p>
         <p class="text-xs text-slate-400 mt-1">Načte výsledky, stavy i započítání (ANO/NE) bez rozbití tabulky pořadí.</p>
         <input id="excelFileInput" type="file" accept=".xlsx,.xls" class="hidden" />
@@ -334,8 +356,8 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'czhlu15_app_v5';
-    const AUTH_KEY = 'czhlu15_auth_v5';
+    const STORAGE_KEY = 'czhlu15_app_v6';
+    const AUTH_KEY = 'czhlu15_auth_v6';
     const TIMES_10 = ['9:00','9:40','10:20','11:00','11:40','12:20','13:00','13:40','14:20','15:00'];
     const PAIR_INDICES = [
       [0,1],[2,3],[4,0],[1,2],[3,4],
@@ -524,6 +546,7 @@
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.matches) && parsed.matches.length >= 150) {
             if (!parsed.creds) parsed.creds = clone(DEFAULT_CREDS);
+            if (!Array.isArray(parsed.contacts)) parsed.contacts = clone(DEFAULT_CONTACTS);
             return parsed;
           }
         }
@@ -579,8 +602,8 @@
     function showToast(msg, isError = false) {
       const box = document.getElementById('toastBox');
       box.textContent = msg;
-      box.classList.remove('hidden', 'border-emerald-500/60', 'text-emerald-300', 'border-rose-500/60', 'text-rose-300');
-      box.classList.add(isError ? 'border-rose-500/60' : 'border-emerald-500/60', isError ? 'text-rose-300' : 'text-emerald-300');
+      box.classList.remove('hidden', 'border-amber-400/60', 'text-amber-200', 'border-rose-500/60', 'text-rose-300');
+      box.classList.add(isError ? 'border-rose-500/60' : 'border-amber-400/60', isError ? 'text-rose-300' : 'text-amber-200');
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
     }
@@ -664,42 +687,61 @@
       const nextRound = state.tournaments.filter(t => t.round === 2);
 
       document.getElementById('tab-overview').innerHTML = `
-        <div class="rounded-2xl bg-gradient-to-br from-amber-500/20 via-slate-900 to-slate-900 border border-amber-500/30 p-5 sm:p-7">
-          <span class="inline-block px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-2">Mládežnická házenkářská soutěž</span>
-          <h2 class="text-xl sm:text-3xl font-black tracking-tight text-white">Czech Handball League U15</h2>
-          <p class="text-xs sm:text-sm text-slate-300 mt-1.5">Sezóna 2026/2027 • 15 týmů • 5 kol • 15 turnajů • Spravedlivý systém pořadatelství</p>
+        <!-- Hero banner s logem -->
+        <div class="czhl-hero-bg rounded-3xl border border-[#244370] p-5 sm:p-7 shadow-xl flex flex-col sm:flex-row items-center gap-5 sm:gap-7">
+          <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full overflow-hidden border-[3px] border-amber-400 bg-[#08172e] shadow-2xl shrink-0 ring-4 ring-[#c81e2b]/35">
+            <img
+              src="1000055858.jpg"
+              alt="Logo Czech Handball League U15"
+              class="w-full h-full object-cover"
+              onerror="this.onerror=null;this.src='https://placehold.co/288x288/0b1f3d/f5b82e?text=CZHL+U15';"
+            />
+          </div>
+          <div class="text-center sm:text-left space-y-2 flex-1">
+            <span class="inline-block px-3 py-1 rounded-full bg-[#c81e2b]/90 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
+              Mládežnická házenkářská soutěž
+            </span>
+            <h2 class="text-2xl sm:text-4xl font-black tracking-tight text-white">Czech Handball League U15</h2>
+            <p class="text-xs sm:text-sm text-slate-300 max-w-2xl">
+              Sezóna 2026/2027 • 15 týmů z celé ČR • 5 turnajových kol • 150 utkání • Hrací doba 2 × 15 minut
+            </p>
+            <div class="pt-1 flex flex-wrap justify-center sm:justify-start gap-2">
+              <button type="button" data-tab="standings" class="tab-jump px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#061122] text-xs sm:text-sm font-bold transition cursor-pointer">Zobrazit tabulku</button>
+              <button type="button" data-tab="draw" class="tab-jump px-4 py-2 rounded-xl bg-[#132c50] hover:bg-[#1a3c6d] border border-[#2c5084] text-white text-xs sm:text-sm font-semibold transition cursor-pointer">Rozlosování turnajů</button>
+            </div>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="p-4 rounded-2xl bg-[#0a1b34] border border-[#1d365c]">
             <div class="text-xs text-slate-400">Týmů v soutěži</div>
             <div class="text-2xl sm:text-3xl font-black text-white mt-1">15</div>
           </div>
-          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="p-4 rounded-2xl bg-[#0a1b34] border border-[#1d365c]">
             <div class="text-xs text-slate-400">Odehráno utkání</div>
             <div class="text-2xl sm:text-3xl font-black text-white mt-1">${played} <span class="text-sm text-slate-500 font-semibold">/ ${state.matches.length}</span></div>
           </div>
-          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="p-4 rounded-2xl bg-[#0a1b34] border border-[#1d365c]">
             <div class="text-xs text-slate-400">Označeno ANO</div>
             <div class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1">${counted}</div>
           </div>
-          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="p-4 rounded-2xl bg-[#0a1b34] border border-[#1d365c]">
             <div class="text-xs text-slate-400">Hrací doba</div>
             <div class="text-2xl sm:text-3xl font-black text-amber-300 mt-1">2×15 min</div>
           </div>
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
-          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="p-4 sm:p-5 rounded-2xl bg-[#0a1b34] border border-[#1d365c]">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-base">TOP 5 průběžné tabulky</h3>
+              <h3 class="font-bold text-base text-white">TOP 5 průběžné tabulky</h3>
               <button type="button" data-tab="standings" class="tab-jump text-xs font-semibold text-amber-300 hover:underline cursor-pointer">Celá tabulka →</button>
             </div>
             <div class="space-y-1.5">
               ${top5.map(r => `
-                <div class="flex items-center justify-between py-2 px-2.5 rounded-xl bg-slate-950/70 border border-slate-800/70 text-sm">
+                <div class="flex items-center justify-between py-2 px-2.5 rounded-xl bg-[#061122] border border-[#183055] text-sm">
                   <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${r.rank===1?'bg-amber-400 text-slate-950':r.rank===2?'bg-slate-300 text-slate-950':r.rank===3?'bg-amber-700 text-white':'bg-slate-800 text-slate-300'}">${r.rank}</span>
+                    <span class="w-6 h-6 rounded-full text-xs font-black flex items-center justify-center shrink-0 ${r.rank===1?'bg-amber-400 text-[#061122]':r.rank===2?'bg-slate-200 text-[#061122]':r.rank===3?'bg-[#c81e2b] text-white':'bg-[#132c50] text-slate-300'}">${r.rank}</span>
                     <div class="truncate">${teamBtn(r.team)}</div>
                   </div>
                   <div class="font-bold text-amber-300 shrink-0">${r.pts} b. <span class="text-xs text-slate-400 font-normal">(${r.vg}:${r.og})</span></div>
@@ -708,17 +750,17 @@
             </div>
           </div>
 
-          <div class="p-4 sm:p-5 rounded-2xl bg-slate-900 border border-slate-800">
+          <div class="p-4 sm:p-5 rounded-2xl bg-[#0a1b34] border border-[#1d365c]">
             <div class="flex items-center justify-between mb-3">
-              <h3 class="font-bold text-base">Nejbližší 2. kolo</h3>
+              <h3 class="font-bold text-base text-white">Nejbližší 2. kolo</h3>
               <button type="button" data-tab="draw" class="tab-jump text-xs font-semibold text-amber-300 hover:underline cursor-pointer">Rozlosování →</button>
             </div>
             <div class="space-y-2.5">
               ${nextRound.map(t => `
-                <div class="p-3.5 rounded-xl bg-slate-950 border border-slate-800">
+                <div class="p-3.5 rounded-xl bg-[#061122] border border-[#183055]">
                   <div class="flex flex-wrap justify-between gap-2 text-sm font-semibold">
                     <span>Turnaj ${esc(t.code)} • ${teamBtn(t.host)}</span>
-                    <span class="px-2 py-0.5 rounded-lg bg-amber-500/15 text-amber-300 text-xs shrink-0">${esc(t.date)}</span>
+                    <span class="px-2 py-0.5 rounded-lg bg-[#c81e2b]/25 text-rose-200 border border-[#c81e2b]/40 text-xs shrink-0">${esc(t.date)}</span>
                   </div>
                   <div class="text-xs text-slate-400 mt-1">${esc(t.venue)}</div>
                 </div>
@@ -735,10 +777,10 @@
 
       document.getElementById('standingsBody').innerHTML = rows.length
         ? rows.map(r => {
-          const rowCls = r.rank === 1 ? 'bg-amber-500/10' : r.rank === 2 ? 'bg-slate-400/5' : r.rank === 3 ? 'bg-amber-700/10' : '';
-          const badge = r.rank === 1 ? 'text-amber-300' : r.rank === 2 ? 'text-slate-200' : r.rank === 3 ? 'text-amber-500' : 'text-slate-400';
+          const rowCls = r.rank === 1 ? 'bg-amber-400/10' : r.rank === 2 ? 'bg-slate-200/5' : r.rank === 3 ? 'bg-[#c81e2b]/10' : '';
+          const badge = r.rank === 1 ? 'text-amber-300' : r.rank === 2 ? 'text-slate-200' : r.rank === 3 ? 'text-rose-400' : 'text-slate-400';
           return `
-            <tr class="${rowCls} hover:bg-slate-800/40 transition-colors">
+            <tr class="${rowCls} hover:bg-[#112747] transition-colors">
               <td class="p-3 font-black ${badge}">${r.rank}.</td>
               <td class="p-3 whitespace-nowrap">${teamBtn(r.team)}</td>
               <td class="p-2.5 text-center">${r.z}</td>
@@ -791,22 +833,22 @@
           const ga = m.goalsAway === null ? '' : m.goalsAway;
           const scoreCell = editable
             ? `<div class="flex items-center justify-center gap-1">
-                 <input data-score-home="${m.id}" type="number" min="0" value="${gh}" class="score-input w-11 px-1 py-1 rounded-lg bg-slate-950 border border-slate-600 text-center text-xs font-bold" />
+                 <input data-score-home="${m.id}" type="number" min="0" value="${gh}" class="score-input w-11 px-1 py-1 rounded-lg bg-[#061122] border border-[#2c5084] text-center text-xs font-bold" />
                  <span>:</span>
-                 <input data-score-away="${m.id}" type="number" min="0" value="${ga}" class="score-input w-11 px-1 py-1 rounded-lg bg-slate-950 border border-slate-600 text-center text-xs font-bold" />
+                 <input data-score-away="${m.id}" type="number" min="0" value="${ga}" class="score-input w-11 px-1 py-1 rounded-lg bg-[#061122] border border-[#2c5084] text-center text-xs font-bold" />
                </div>`
             : `<span class="font-bold">${gh !== '' && ga !== '' ? `${gh} : ${ga}` : '— : —'}</span>`;
 
           const countedCell = isAdmin()
-            ? `<button type="button" data-toggle-counted="${m.id}" class="px-2 py-0.5 rounded-md text-xs font-bold border cursor-pointer ${m.counted === 'ANO' ? 'bg-emerald-950 border-emerald-600 text-emerald-300' : 'bg-slate-800 border-slate-600 text-slate-400'}">${m.counted}</button>`
+            ? `<button type="button" data-toggle-counted="${m.id}" class="px-2 py-0.5 rounded-md text-xs font-bold border cursor-pointer ${m.counted === 'ANO' ? 'bg-emerald-950 border-emerald-600 text-emerald-300' : 'bg-[#132c50] border-[#244370] text-slate-300'}">${m.counted}</button>`
             : `<span class="text-xs font-semibold ${m.counted === 'ANO' ? 'text-emerald-400' : 'text-slate-500'}">${m.counted}</span>`;
 
           const actionCell = editable
-            ? `<button type="button" data-live-match="${m.id}" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">LIVE</button>`
+            ? `<button type="button" data-live-match="${m.id}" class="px-2.5 py-1 rounded-lg bg-[#c81e2b] hover:bg-[#a91823] text-white text-xs font-bold cursor-pointer">LIVE</button>`
             : `<span class="text-slate-600 text-xs">—</span>`;
 
           return `
-            <tr class="hover:bg-slate-800/40">
+            <tr class="hover:bg-[#112747]">
               <td class="p-2.5 text-slate-500">${idx + 1}</td>
               <td class="p-2.5 whitespace-nowrap font-semibold">${esc(m.tournament)}</td>
               <td class="p-2.5 text-slate-400 whitespace-nowrap">${esc(m.time)}</td>
@@ -814,7 +856,7 @@
               <td class="p-2.5 text-center whitespace-nowrap">${scoreCell}</td>
               <td class="p-2.5 whitespace-nowrap">${teamBtn(m.away)}</td>
               <td class="p-2.5 whitespace-nowrap">
-                <span class="px-2 py-0.5 text-[11px] rounded-md border ${m.status === 'Odehráno' ? 'bg-emerald-950 border-emerald-700 text-emerald-300' : 'bg-slate-800 border-slate-700 text-slate-300'}">${esc(m.status)}</span>
+                <span class="px-2 py-0.5 text-[11px] rounded-md border ${m.status === 'Odehráno' ? 'bg-emerald-950 border-emerald-700 text-emerald-300' : 'bg-[#132c50] border-[#244370] text-slate-300'}">${esc(m.status)}</span>
               </td>
               <td class="p-2.5 text-center">${countedCell}</td>
               <td class="p-2.5 text-center">${actionCell}</td>
@@ -826,7 +868,7 @@
 
     function renderDraw() {
       document.getElementById('drawRoundButtons').innerHTML = [1,2,3,4,5].map(r => `
-        <button type="button" data-round="${r}" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${activeDrawRound === r ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}">${r}. kolo</button>
+        <button type="button" data-round="${r}" class="round-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition ${activeDrawRound === r ? 'bg-[#c81e2b] text-white' : 'bg-[#0e2647] text-slate-300 hover:bg-[#173966]'}">${r}. kolo</button>
       `).join('');
 
       const tourneys = state.tournaments.filter(t => t.round === activeDrawRound);
@@ -837,11 +879,11 @@
 
         const propsHtml = editable
           ? `<div class="px-4 pb-4 pt-2 grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
-               <label class="space-y-1"><span class="text-slate-400 font-semibold">Adresa</span><input data-prop-code="${esc(t.code)}" data-prop-key="adresa" value="${esc(p.adresa || t.venue || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
-               <label class="space-y-1"><span class="text-slate-400 font-semibold">Parkování / hala</span><input data-prop-code="${esc(t.code)}" data-prop-key="parkovani" value="${esc(p.parkovani || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
-               <label class="space-y-1"><span class="text-slate-400 font-semibold">Strava</span><input data-prop-code="${esc(t.code)}" data-prop-key="strava" value="${esc(p.strava || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
-               <label class="space-y-1"><span class="text-slate-400 font-semibold">Ubytování</span><input data-prop-code="${esc(t.code)}" data-prop-key="ubytovani" value="${esc(p.ubytovani || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
-               <label class="space-y-1 md:col-span-2"><span class="text-slate-400 font-semibold">Další info</span><input data-prop-code="${esc(t.code)}" data-prop-key="info" value="${esc(p.info || '')}" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-slate-100" /></label>
+               <label class="space-y-1"><span class="text-slate-400 font-semibold">Adresa</span><input data-prop-code="${esc(t.code)}" data-prop-key="adresa" value="${esc(p.adresa || t.venue || '')}" class="w-full px-3 py-2 rounded-xl bg-[#061122] border border-[#244370] text-slate-100" /></label>
+               <label class="space-y-1"><span class="text-slate-400 font-semibold">Parkování / hala</span><input data-prop-code="${esc(t.code)}" data-prop-key="parkovani" value="${esc(p.parkovani || '')}" class="w-full px-3 py-2 rounded-xl bg-[#061122] border border-[#244370] text-slate-100" /></label>
+               <label class="space-y-1"><span class="text-slate-400 font-semibold">Strava</span><input data-prop-code="${esc(t.code)}" data-prop-key="strava" value="${esc(p.strava || '')}" class="w-full px-3 py-2 rounded-xl bg-[#061122] border border-[#244370] text-slate-100" /></label>
+               <label class="space-y-1"><span class="text-slate-400 font-semibold">Ubytování</span><input data-prop-code="${esc(t.code)}" data-prop-key="ubytovani" value="${esc(p.ubytovani || '')}" class="w-full px-3 py-2 rounded-xl bg-[#061122] border border-[#244370] text-slate-100" /></label>
+               <label class="space-y-1 md:col-span-2"><span class="text-slate-400 font-semibold">Další info</span><input data-prop-code="${esc(t.code)}" data-prop-key="info" value="${esc(p.info || '')}" class="w-full px-3 py-2 rounded-xl bg-[#061122] border border-[#244370] text-slate-100" /></label>
              </div>`
           : `<div class="px-4 pb-4 pt-1 grid grid-cols-1 md:grid-cols-2 gap-2 text-xs sm:text-sm text-slate-300">
                <div><span class="text-slate-400 font-semibold">Adresa:</span> ${esc(p.adresa || t.venue || '—')}</div>
@@ -851,33 +893,33 @@
              </div>`;
 
         return `
-          <div id="turnaj-${esc(t.code)}" class="rounded-2xl border ${editable ? 'border-sky-500/70 ring-1 ring-sky-500/20' : 'border-slate-800'} bg-slate-900 overflow-hidden shadow-sm">
-            <div class="p-4 bg-slate-800/50 flex flex-col gap-2.5">
+          <div id="turnaj-${esc(t.code)}" class="rounded-2xl border ${editable ? 'border-sky-500/70 ring-1 ring-sky-500/20' : 'border-[#1d365c]'} bg-[#0a1b34] overflow-hidden shadow-md">
+            <div class="p-4 bg-[#0e2647]/80 flex flex-col gap-2.5">
               <div class="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 class="text-base sm:text-lg font-bold">
+                  <h3 class="text-base sm:text-lg font-bold text-white">
                     Turnaj ${esc(t.code)} • Pořadatel: ${teamBtn(t.host)}
                     ${editable ? '<span class="ml-1.5 px-2 py-0.5 text-[10px] rounded-md bg-sky-600 text-white uppercase font-bold align-middle">Editace</span>' : ''}
                   </h3>
-                  <p class="text-xs text-slate-400 mt-0.5">Datum: <strong class="text-amber-300">${esc(t.date)}</strong> • ${esc(t.venue)}</p>
+                  <p class="text-xs text-slate-300 mt-0.5">Datum: <strong class="text-amber-300">${esc(t.date)}</strong> • ${esc(t.venue)}</p>
                 </div>
-                ${editable ? `<button type="button" data-renumber-times="${esc(t.code)}" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-sky-600/70 text-sky-300 text-xs font-semibold hover:bg-sky-950 cursor-pointer">Přečíslovat časy (9:00–15:00)</button>` : ''}
+                ${editable ? `<button type="button" data-renumber-times="${esc(t.code)}" class="px-3 py-1.5 rounded-xl bg-[#061122] border border-sky-600/70 text-sky-300 text-xs font-semibold hover:bg-sky-950 cursor-pointer">Přečíslovat časy (9:00–15:00)</button>` : ''}
               </div>
               <div class="flex flex-wrap gap-1.5">
-                ${t.teams.map(tm => `<span class="px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px]">${teamBtn(tm)}</span>`).join('')}
+                ${t.teams.map(tm => `<span class="px-2 py-0.5 rounded-lg bg-[#061122] border border-[#244370] text-[11px]">${teamBtn(tm)}</span>`).join('')}
               </div>
             </div>
 
-            <details class="border-t border-slate-800" ${t.round === 1 || editable ? 'open' : ''}>
-              <summary class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-300 cursor-pointer hover:bg-slate-800/30 select-none">
+            <details class="border-t border-[#183055]" ${t.round === 1 || editable ? 'open' : ''}>
+              <summary class="px-4 py-2.5 text-xs sm:text-sm font-semibold text-emerald-300 cursor-pointer hover:bg-[#112747] select-none">
                 Info / propozice turnaje ${esc(t.code)} ${editable ? '<span class="text-sky-300 font-normal">(editovatelné)</span>' : ''}
               </summary>
               ${propsHtml}
             </details>
 
-            <div class="overflow-x-auto border-t border-slate-800">
+            <div class="overflow-x-auto border-t border-[#183055]">
               <table class="w-full text-xs sm:text-sm text-left min-w-[720px]">
-                <thead class="bg-slate-950/70 text-slate-400 text-[11px] uppercase">
+                <thead class="bg-[#071428] text-slate-400 text-[11px] uppercase">
                   <tr>
                     ${editable ? '<th class="p-2 text-center w-20">Poř.</th>' : ''}
                     <th class="p-2 w-20">Čas</th>
@@ -889,26 +931,26 @@
                     ${editable ? '<th class="p-2 text-center w-20">LIVE</th>' : ''}
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-800/70">
+                <tbody class="divide-y divide-[#183055]">
                   ${tMatches.map((m, idx) => {
                     const gh = m.goalsHome === null ? '' : m.goalsHome;
                     const ga = m.goalsAway === null ? '' : m.goalsAway;
                     return `
-                      <tr class="hover:bg-slate-800/30">
+                      <tr class="hover:bg-[#112747]">
                         ${editable ? `<td class="p-2 text-center whitespace-nowrap">
-                          <button type="button" data-move-up="${m.id}" ${idx===0?'disabled':''} class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] cursor-pointer">▲</button>
-                          <button type="button" data-move-down="${m.id}" ${idx===tMatches.length-1?'disabled':''} class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 disabled:opacity-30 text-[10px] cursor-pointer">▼</button>
+                          <button type="button" data-move-up="${m.id}" ${idx===0?'disabled':''} class="px-1.5 py-0.5 rounded bg-[#132c50] hover:bg-[#1a3c6d] disabled:opacity-30 text-[10px] cursor-pointer">▲</button>
+                          <button type="button" data-move-down="${m.id}" ${idx===tMatches.length-1?'disabled':''} class="px-1.5 py-0.5 rounded bg-[#132c50] hover:bg-[#1a3c6d] disabled:opacity-30 text-[10px] cursor-pointer">▼</button>
                         </td>` : ''}
                         <td class="p-2 whitespace-nowrap">
-                          ${editable ? `<input data-match-time="${m.id}" value="${esc(m.time)}" class="w-16 px-2 py-1 rounded-lg bg-slate-950 border border-slate-600 text-xs" />` : `<span class="text-slate-400">${esc(m.time)}</span>`}
+                          ${editable ? `<input data-match-time="${m.id}" value="${esc(m.time)}" class="w-16 px-2 py-1 rounded-lg bg-[#061122] border border-[#2c5084] text-xs" />` : `<span class="text-slate-400">${esc(m.time)}</span>`}
                         </td>
                         <td class="p-2 whitespace-nowrap">${teamBtn(m.home)}</td>
                         <td class="p-2 text-center whitespace-nowrap">
                           ${editable
                             ? `<div class="flex items-center justify-center gap-1">
-                                 <input data-score-home="${m.id}" type="number" min="0" value="${gh}" class="score-input w-11 px-1 py-1 rounded-lg bg-slate-950 border border-slate-600 text-center text-xs font-bold" />
+                                 <input data-score-home="${m.id}" type="number" min="0" value="${gh}" class="score-input w-11 px-1 py-1 rounded-lg bg-[#061122] border border-[#2c5084] text-center text-xs font-bold" />
                                  <span>:</span>
-                                 <input data-score-away="${m.id}" type="number" min="0" value="${ga}" class="score-input w-11 px-1 py-1 rounded-lg bg-slate-950 border border-slate-600 text-center text-xs font-bold" />
+                                 <input data-score-away="${m.id}" type="number" min="0" value="${ga}" class="score-input w-11 px-1 py-1 rounded-lg bg-[#061122] border border-[#2c5084] text-center text-xs font-bold" />
                                </div>`
                             : `<span class="font-bold">${gh !== '' && ga !== '' ? `${gh} : ${ga}` : '— : —'}</span>`}
                         </td>
@@ -916,10 +958,10 @@
                         <td class="p-2 text-xs ${m.status === 'Odehráno' ? 'text-emerald-400' : 'text-slate-400'}">${esc(m.status)}</td>
                         <td class="p-2 text-center">
                           ${isAdmin()
-                            ? `<button type="button" data-toggle-counted="${m.id}" class="px-2 py-0.5 rounded-md text-[11px] font-bold border cursor-pointer ${m.counted==='ANO'?'bg-emerald-950 border-emerald-600 text-emerald-300':'bg-slate-800 border-slate-600 text-slate-400'}">${m.counted}</button>`
+                            ? `<button type="button" data-toggle-counted="${m.id}" class="px-2 py-0.5 rounded-md text-[11px] font-bold border cursor-pointer ${m.counted==='ANO'?'bg-emerald-950 border-emerald-600 text-emerald-300':'bg-[#132c50] border-[#244370] text-slate-300'}">${m.counted}</button>`
                             : `<span class="text-xs font-semibold ${m.counted==='ANO'?'text-emerald-400':'text-slate-500'}">${m.counted}</span>`}
                         </td>
-                        ${editable ? `<td class="p-2 text-center"><button type="button" data-live-match="${m.id}" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer">LIVE</button></td>` : ''}
+                        ${editable ? `<td class="p-2 text-center"><button type="button" data-live-match="${m.id}" class="px-2.5 py-1 rounded-lg bg-[#c81e2b] hover:bg-[#a91823] text-white text-xs font-bold cursor-pointer">LIVE</button></td>` : ''}
                       </tr>
                     `;
                   }).join('')}
@@ -931,41 +973,114 @@
       }).join('');
     }
 
+    // ZÁLOŽKA KONTAKTY (S PLNOU EDITACÍ PRO ADMINA)
     function renderContacts() {
       const q = norm(document.getElementById('contactsSearch').value);
-      const list = state.contacts.filter(c => {
-        if (!q) return true;
-        return norm(c.team).includes(q) || norm(c.club).includes(q) ||
-          c.people.some(p => norm(p.name).includes(q) || norm(p.email).includes(q));
-      });
+      const admin = isAdmin();
 
-      document.getElementById('contactsContainer').innerHTML = list.length
-        ? list.map(c => `
-          <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 space-y-2.5">
-            <div>
-              <div class="font-bold text-base">${teamBtn(c.team)}</div>
-              <div class="text-xs text-slate-400">${esc(c.club)}</div>
-            </div>
-            <div class="space-y-2">
-              ${c.people.map(p => `
-                <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm">
-                  <div class="font-semibold text-slate-100">${esc(p.name)}</div>
-                  <div class="text-xs flex flex-wrap gap-3 mt-1">
-                    ${p.tel ? `<a href="tel:${esc(p.tel.replace(/\s+/g,''))}" class="text-emerald-400 hover:underline font-medium">${esc(p.tel)}</a>` : ''}
-                    ${p.email ? `<a href="mailto:${esc(p.email)}" class="text-sky-400 hover:underline break-all">${esc(p.email)}</a>` : ''}
+      document.getElementById('contactsSubtitle').textContent = admin
+        ? 'Režim ADMIN: můžete upravovat názvy klubů, údaje odpovědných osob, mazat osoby i přidávat nové vedoucí/trenéry.'
+        : 'Kliknutím na telefon nebo e-mail můžete ihned kontaktovat vedení týmu.';
+
+      const filtered = state.contacts
+        .map((c, cIdx) => ({ c, cIdx }))
+        .filter(({ c }) => {
+          if (!q) return true;
+          return norm(c.team).includes(q) || norm(c.club).includes(q) ||
+            c.people.some(p => norm(p.name).includes(q) || norm(p.email).includes(q) || norm(p.tel).includes(q));
+        });
+
+      document.getElementById('contactsContainer').innerHTML = filtered.length
+        ? filtered.map(({ c, cIdx }) => {
+          if (admin) {
+            return `
+              <div class="p-4 rounded-2xl bg-[#0a1b34] border border-emerald-600/60 space-y-3 shadow-md">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="font-bold text-base">${teamBtn(c.team)}</div>
+                    <span class="px-2 py-0.5 rounded bg-emerald-950 border border-emerald-700 text-emerald-300 text-[10px] font-bold uppercase">Editace</span>
                   </div>
+                  <label class="block">
+                    <span class="text-[11px] text-slate-400">Název klubu / oddílu</span>
+                    <input
+                      data-contact-club="${cIdx}"
+                      value="${esc(c.club)}"
+                      class="w-full mt-0.5 px-2.5 py-1.5 rounded-lg bg-[#061122] border border-[#2c5084] text-xs text-slate-100 focus:outline-none focus:ring-1 focus:ring-amber-400"
+                    />
+                  </label>
                 </div>
-              `).join('')}
+
+                <div class="space-y-2">
+                  ${c.people.map((p, pIdx) => `
+                    <div class="p-2.5 rounded-xl bg-[#061122] border border-[#1d365c] space-y-2">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] uppercase font-bold text-slate-400">Osoba ${pIdx + 1}</span>
+                        <button
+                          type="button"
+                          data-delete-person="${cIdx}:${pIdx}"
+                          class="px-2 py-0.5 rounded bg-rose-950 hover:bg-rose-900 border border-rose-800 text-rose-200 text-[10px] font-bold cursor-pointer"
+                        >Smazat</button>
+                      </div>
+                      <input
+                        data-person-field="${cIdx}:${pIdx}:name"
+                        value="${esc(p.name)}"
+                        placeholder="Jméno a příjmení"
+                        class="w-full px-2.5 py-1.5 rounded-lg bg-[#0a1b34] border border-[#244370] text-xs text-white"
+                      />
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        <input
+                          data-person-field="${cIdx}:${pIdx}:tel"
+                          value="${esc(p.tel)}"
+                          placeholder="Telefon"
+                          class="w-full px-2.5 py-1.5 rounded-lg bg-[#0a1b34] border border-[#244370] text-xs text-emerald-300"
+                        />
+                        <input
+                          data-person-field="${cIdx}:${pIdx}:email"
+                          value="${esc(p.email)}"
+                          placeholder="E-mail"
+                          class="w-full px-2.5 py-1.5 rounded-lg bg-[#0a1b34] border border-[#244370] text-xs text-sky-300"
+                        />
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+
+                <button
+                  type="button"
+                  data-add-person="${cIdx}"
+                  class="w-full py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold transition cursor-pointer"
+                >+ Přidat osobu (vedoucí / trenér)</button>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="p-4 rounded-2xl bg-[#0a1b34] border border-[#1d365c] space-y-2.5 shadow-sm">
+              <div>
+                <div class="font-bold text-base">${teamBtn(c.team)}</div>
+                <div class="text-xs text-slate-400">${esc(c.club)}</div>
+              </div>
+              <div class="space-y-2">
+                ${c.people.map(p => `
+                  <div class="p-3 rounded-xl bg-[#061122] border border-[#183055] text-sm">
+                    <div class="font-semibold text-slate-100">${esc(p.name)}</div>
+                    <div class="text-xs flex flex-wrap gap-3 mt-1">
+                      ${p.tel ? `<a href="tel:${esc(p.tel.replace(/\s+/g,''))}" class="text-emerald-400 hover:underline font-medium">${esc(p.tel)}</a>` : ''}
+                      ${p.email ? `<a href="mailto:${esc(p.email)}" class="text-sky-400 hover:underline break-all">${esc(p.email)}</a>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
             </div>
-          </div>
-        `).join('')
-        : `<div class="col-span-full p-6 rounded-2xl bg-slate-900 border border-slate-800 text-center text-slate-400">Žádné kontakty nenalezeny.</div>`;
+          `;
+        }).join('')
+        : `<div class="col-span-full p-6 rounded-2xl bg-[#0a1b34] border border-[#1d365c] text-center text-slate-400">Žádné kontakty nenalezeny.</div>`;
     }
 
     function renderRules() {
       document.getElementById('rulesContainer').innerHTML = state.rules.map(r => `
-        <div class="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-start gap-3.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 font-black text-sm flex items-center justify-center shrink-0">${r.num}</div>
+        <div class="p-4 rounded-2xl bg-[#0a1b34] border border-[#1d365c] flex items-start gap-3.5 shadow-sm">
+          <div class="w-9 h-9 rounded-xl bg-[#c81e2b]/20 border border-[#c81e2b]/40 text-amber-300 font-black text-sm flex items-center justify-center shrink-0">${r.num}</div>
           <div>
             <h3 class="font-bold text-sm sm:text-base text-white">${esc(r.title)}</h3>
             <p class="text-xs sm:text-sm text-slate-300 mt-1 leading-relaxed">${esc(r.text)}</p>
@@ -978,14 +1093,14 @@
       document.getElementById('credsBody').innerHTML = state.tournaments.map(t => {
         const c = state.creds[t.code] || { user: t.code, pass: t.code };
         return `
-          <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="p-3 rounded-xl bg-[#061122] border border-[#1d365c] flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="min-w-[140px]">
               <strong class="text-amber-300">Turnaj ${esc(t.code)}</strong>
               <div class="text-slate-400">${esc(t.host)}</div>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input data-cred-user="${esc(t.code)}" value="${esc(c.user)}" placeholder="Jméno" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100" />
-              <input data-cred-pass="${esc(t.code)}" value="${esc(c.pass)}" placeholder="Heslo" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-100" />
+              <input data-cred-user="${esc(t.code)}" value="${esc(c.user)}" placeholder="Jméno" class="w-28 px-2.5 py-1.5 rounded-lg bg-[#0a1b34] border border-[#244370] text-slate-100" />
+              <input data-cred-pass="${esc(t.code)}" value="${esc(c.pass)}" placeholder="Heslo" class="w-28 px-2.5 py-1.5 rounded-lg bg-[#0a1b34] border border-[#244370] text-slate-100" />
               <button type="button" data-copy-cred="${esc(t.code)}" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold cursor-pointer">Kopírovat</button>
             </div>
           </div>
@@ -1024,9 +1139,9 @@
 
       document.getElementById('teamModalBody').innerHTML = `
         <div>
-          <h4 class="font-bold mb-2">Odpovědné osoby</h4>
-          ${contact ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">${contact.people.map(p => `
-            <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm">
+          <h4 class="font-bold mb-2 text-white">Odpovědné osoby</h4>
+          ${contact && contact.people.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">${contact.people.map(p => `
+            <div class="p-3 rounded-xl bg-[#061122] border border-[#1d365c] text-sm">
               <strong>${esc(p.name)}</strong>
               <div class="text-xs text-slate-400 flex flex-wrap gap-3 mt-1">
                 ${p.tel ? `<a href="tel:${esc(p.tel.replace(/\s+/g,''))}" class="text-emerald-400 hover:underline">${esc(p.tel)}</a>` : ''}
@@ -1035,21 +1150,21 @@
             </div>`).join('')}</div>` : '<p class="text-sm text-slate-400">Kontakty nenalezeny.</p>'}
         </div>
         <div>
-          <h4 class="font-bold mb-2">Rozlosování turnajů (1.–5. kolo)</h4>
+          <h4 class="font-bold mb-2 text-white">Rozlosování turnajů (1.–5. kolo)</h4>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
             ${teamTourneys.map(t => `
-              <div class="p-3 rounded-xl bg-slate-950 border border-slate-800 text-sm">
+              <div class="p-3 rounded-xl bg-[#061122] border border-[#1d365c] text-sm">
                 <strong class="text-amber-300">Turnaj ${esc(t.code)}</strong> (${esc(t.date)}) — pořadatel: ${esc(t.host)}
                 <div class="text-xs text-slate-400 mt-0.5">${esc(t.venue)}</div>
               </div>`).join('')}
           </div>
         </div>
         <div>
-          <h4 class="font-bold mb-2">Všechna utkání týmu (${teamMatches.length})</h4>
-          <div class="overflow-x-auto rounded-xl border border-slate-800">
+          <h4 class="font-bold mb-2 text-white">Všechna utkání týmu (${teamMatches.length})</h4>
+          <div class="overflow-x-auto rounded-xl border border-[#1d365c]">
             <table class="w-full text-xs sm:text-sm text-left min-w-[600px]">
-              <thead class="bg-slate-800 text-slate-300"><tr><th class="p-2">Turnaj</th><th class="p-2">Čas</th><th class="p-2">Domácí</th><th class="p-2 text-center">Skóre</th><th class="p-2">Hosté</th><th class="p-2">Stav</th><th class="p-2 text-center">Tabulka</th></tr></thead>
-              <tbody class="divide-y divide-slate-800">
+              <thead class="bg-[#0e2647] text-slate-300"><tr><th class="p-2">Turnaj</th><th class="p-2">Čas</th><th class="p-2">Domácí</th><th class="p-2 text-center">Skóre</th><th class="p-2">Hosté</th><th class="p-2">Stav</th><th class="p-2 text-center">Tabulka</th></tr></thead>
+              <tbody class="divide-y divide-[#183055]">
                 ${teamMatches.map(m => {
                   const sc = (m.goalsHome !== null && m.goalsAway !== null && m.goalsHome !== '' && m.goalsAway !== '') ? `${m.goalsHome} : ${m.goalsAway}` : '— : —';
                   return `<tr><td class="p-2">${esc(m.tournament)}</td><td class="p-2 text-slate-400">${esc(m.time)}</td><td class="p-2 whitespace-nowrap">${esc(m.home)}</td><td class="p-2 text-center font-bold">${sc}</td><td class="p-2 whitespace-nowrap">${esc(m.away)}</td><td class="p-2">${esc(m.status)}</td><td class="p-2 text-center">${esc(m.counted)}</td></tr>`;
@@ -1089,11 +1204,11 @@
       document.getElementById('liveHomeScore').textContent = liveHomeScore;
       document.getElementById('liveAwayScore').textContent = liveAwayScore;
       document.getElementById('liveHalf1Btn').className = liveHalf === 1
-        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
-        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-[#061122] cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#132c50] text-slate-300 cursor-pointer';
       document.getElementById('liveHalf2Btn').className = liveHalf === 2
-        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 cursor-pointer'
-        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 cursor-pointer';
+        ? 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-400 text-[#061122] cursor-pointer'
+        : 'px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#132c50] text-slate-300 cursor-pointer';
     }
 
     function openLiveModal(matchId) {
@@ -1117,8 +1232,8 @@
       document.getElementById('tab-' + tabName).classList.remove('hidden');
       document.querySelectorAll('.tab-btn').forEach(b => {
         const active = b.dataset.tab === tabName;
-        b.classList.toggle('border-amber-400', active);
-        b.classList.toggle('text-amber-300', active);
+        b.classList.toggle('border-[#c81e2b]', active);
+        b.classList.toggle('text-white', active);
         b.classList.toggle('border-transparent', !active);
         b.classList.toggle('text-slate-400', !active);
       });
@@ -1171,7 +1286,7 @@
       return `Aktualizováno ${updated} utkání ze souboru Excel.`;
     }
 
-    // DELEGACE UDÁLOSTÍ
+    // DELEGACE UDÁLOSTÍ (kliknutí)
     document.addEventListener('click', (e) => {
       const tabBtn = e.target.closest('.tab-btn, .tab-jump');
       if (tabBtn && tabBtn.dataset.tab) return switchTab(tabBtn.dataset.tab);
@@ -1187,6 +1302,33 @@
 
       const liveBtn = e.target.closest('[data-live-match]');
       if (liveBtn) return openLiveModal(liveBtn.dataset.liveMatch);
+
+      // Admin: Přidat osobu do kontaktů týmu
+      const addPersonBtn = e.target.closest('[data-add-person]');
+      if (addPersonBtn && isAdmin()) {
+        const cIdx = Number(addPersonBtn.dataset.addPerson);
+        if (state.contacts[cIdx]) {
+          state.contacts[cIdx].people.push({ name: 'Nová osoba', tel: '', email: '' });
+          saveState();
+          renderContacts();
+          showToast(`Osoba přidána k týmu ${state.contacts[cIdx].team}.`);
+        }
+        return;
+      }
+
+      // Admin: Smazat osobu z kontaktů týmu
+      const delPersonBtn = e.target.closest('[data-delete-person]');
+      if (delPersonBtn && isAdmin()) {
+        const [cIdx, pIdx] = delPersonBtn.dataset.deletePerson.split(':').map(Number);
+        if (state.contacts[cIdx] && state.contacts[cIdx].people[pIdx]) {
+          const removed = state.contacts[cIdx].people[pIdx].name || 'osoba';
+          state.contacts[cIdx].people.splice(pIdx, 1);
+          saveState();
+          renderContacts();
+          showToast(`Odebráno: ${removed}.`);
+        }
+        return;
+      }
 
       const toggleCounted = e.target.closest('[data-toggle-counted]');
       if (toggleCounted && isAdmin()) {
@@ -1259,6 +1401,7 @@
 
       if (e.target.id === 'openLoginModalBtn') {
         document.getElementById('loginError').textContent = '';
+        document.getElementById('loginPass').value = '';
         showModal('loginModal');
       }
       if (e.target.id === 'closeLoginModalBtn' || e.target.id === 'loginModal') {
@@ -1365,8 +1508,31 @@
       }
     });
 
-    // EDITACE VSTUPŮ
+    // EDITACE VSTUPŮ (skóre, časy, propozice, přístupy, kontakty)
     document.addEventListener('change', (e) => {
+      // Editace názvu klubu (Admin)
+      if (e.target.dataset.contactClub !== undefined && isAdmin()) {
+        const cIdx = Number(e.target.dataset.contactClub);
+        if (state.contacts[cIdx]) {
+          state.contacts[cIdx].club = e.target.value.trim();
+          saveState();
+          showToast('Název klubu uložen.');
+        }
+        return;
+      }
+
+      // Editace osoby v kontaktech (Admin)
+      if (e.target.dataset.personField && isAdmin()) {
+        const [cIdx, pIdx, field] = e.target.dataset.personField.split(':');
+        const c = state.contacts[Number(cIdx)];
+        if (c && c.people[Number(pIdx)]) {
+          c.people[Number(pIdx)][field] = e.target.value.trim();
+          saveState();
+          showToast('Kontakt uložen.');
+        }
+        return;
+      }
+
       if (e.target.dataset.scoreHome !== undefined || e.target.dataset.scoreAway !== undefined) {
         const id = Number(e.target.dataset.scoreHome ?? e.target.dataset.scoreAway);
         const m = state.matches.find(x => x.id === id);
@@ -1415,7 +1581,7 @@
       }
     });
 
-    // PŘIHLÁŠENÍ FORM
+    // PŘIHLÁŠENÍ FORM (bez zobrazených hesel v UI)
     document.getElementById('loginForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const user = norm(document.getElementById('loginUser').value);
@@ -1450,7 +1616,7 @@
       errEl.textContent = 'Neplatné jméno nebo heslo.';
     });
 
-    // IMPORT JSON
+    // IMPORT JSON (včetně upravených kontaktů)
     document.getElementById('importJsonInput').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file || !isAdmin()) return;
@@ -1459,6 +1625,7 @@
         try {
           const parsed = JSON.parse(ev.target.result);
           if (parsed && Array.isArray(parsed.matches) && Array.isArray(parsed.tournaments)) {
+            if (!Array.isArray(parsed.contacts)) parsed.contacts = clone(DEFAULT_CONTACTS);
             state = parsed;
             saveState();
             renderAll();
